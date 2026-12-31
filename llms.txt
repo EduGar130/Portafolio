@@ -14,7 +14,7 @@
 
 ## Site scope
 - Portfolio sections are implemented in a single-page layout on the homepage.
-- The Veritas page describes an iOS journaling app project.
+- The Veritas page describes an iOS journaling app that was on the App Store between 2025 and 2026. It is no longer available; the page includes a demo video.
 - The Vosvil page describes the design of vosvil.com
 - Minsait and Balearia pages describe professional experience with role context, impact, and stack.
 
