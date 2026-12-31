@@ -1,9 +1,8 @@
 let modalOpened = false;
 let activeSectionId = 0;
-let activeMovementCleanup = null;
 let experienceCounterInterval = null;
 let experienceHighlightDismissed = false;
-let activeTranslationData = null;
+let fadeOnTranslation = false;
 const THEME_STORAGE_KEY = 'preferredTheme';
 const THEME_ANIMATION_MS = 760;
 let isThemeAnimating = false;
@@ -167,18 +166,6 @@ function toggleThemeWithRadial(event, targetDarkMode, onThemeMidpoint) {
   animateThemeRadial(event, targetDarkMode, onThemeMidpoint);
 }
 
-function activateMovementMode() {
-  if (activeMovementCleanup) {
-    activeMovementCleanup();
-    activeMovementCleanup = null;
-  }
-
-  // En ambos modos usamos paginación vertical por secciones,
-  // evitando animaciones laterales de desaparición.
-  activeMovementCleanup = verticalMovement();
-}
-
-
 function init(){
   const enlaceCV = document.querySelector('#cv-link .cv-link') || document.querySelector('a.cv-link[download]');
   bindViewportHeightFallback();
@@ -235,6 +222,7 @@ function init(){
       const current = (localStorage.getItem('preferredLang') || initialLang).toLowerCase();
       const next = current === 'es' ? 'en' : 'es';
       setLanguage(next);
+      fadeOnTranslation = true;
       degreeLang += 180;
       // proteger acceso a style
       if (langWheel.style) langWheel.style.transform = `rotate(${degreeLang}deg)`;
@@ -265,79 +253,21 @@ function init(){
 
   updateVeritasProjectLogo();
 
-  initExperienceCounter();
-
-  activateMovementMode();
-  
-  // Manejador para reiniciar posiciones del sidebar y volver a welcome al redimensionar (debounced)
-  let resizeResetTimer;
-  function resetSidebarAndGoWelcome() {
-    // Resetear sidebar2 items (si existe)
-    try {
-      const sidebar2El = document.getElementById('sidebar2');
-      if (sidebar2El) {
-        const items = sidebar2El.querySelectorAll('li');
-        items.forEach(li => {
-          li.style.transform = 'translateY(0px)';
-          li.style.opacity = '1';
-          li.style.pointerEvents = 'auto';
-        });
-      }
-
-      // Resetear enlaces del sidebar (quitar active de todos)
-      const sidebarLinksAll = document.querySelectorAll('#sidebar a[href^="#"]');
-      sidebarLinksAll.forEach(link => {
-        link.classList.remove('active-section');
-        const svg = link.querySelector('svg');
-        if (svg) svg.style.fill = '';
-      });
-
-      // Activar explicitamente el enlace welcome si existe
-      const welcomeLink = document.querySelector('#sidebar a[href="#welcome-section"], #sidebar a[href="#welcome"]');
-      if (welcomeLink) {
-        welcomeLink.classList.add('active-section');
-        const svg = welcomeLink.querySelector('svg');
-        if (svg) svg.style.fill = 'var(--icons-hover)';
-      }
-
-      // Hacer scroll a la sección welcome y actualizar SEO/hash
-      const welcome = document.getElementById('welcome-section') || document.getElementById('welcome');
-      if (welcome) {
-        welcome.scrollIntoView({ behavior: 'smooth' });
-        try { updateSEOForSection(welcome.id || 'welcome-section'); } catch(e) {}
-        try { history.replaceState(null, '', '#' + (welcome.id || 'welcome-section')); } catch(e) {}
-        // mantener referencia del id activo
-        activeSectionId = welcome.id || 'welcome-section';
-      }
-    } catch (e) {
-      console.warn('resetSidebarAndGoWelcome error', e);
-    }
-  }
-
-  // Si la URL tiene hash al cargar, navegar a esa sección
-  if (location.hash) {
-    const targetId = location.hash.slice(1);
-    const targetEl = document.getElementById(targetId);
-    if (targetEl) {
-      setTimeout(() => {
-        targetEl.scrollIntoView({ behavior: 'smooth' });
-        updateSEOForSection(targetId);
-      }, 50);
-    }
-  }
-
-  // Añadir listeners a los enlaces del sidebar para actualizar SEO al hacer click
-  const sidebar = document.getElementById('sidebar');
-  if (sidebar) {
-    const links = sidebar.querySelectorAll('a[href^="#"]');
-    links.forEach(link => {
-      link.addEventListener('click', (e) => {
-        const href = link.getAttribute('href');
-        const id = href.replace('#', '');
-        setTimeout(() => updateSEOForSection(id), 50);
-      });
+  // La descarga no dice nada por sí sola: el icono confirma que ha empezado
+  if (enlaceCV) {
+    const cvIcon = enlaceCV.querySelector('i');
+    let cvTimer = null;
+    enlaceCV.addEventListener('click', () => {
+      cvIcon.classList.replace('fa-file-pdf', 'fa-check');
+      clearTimeout(cvTimer);
+      cvTimer = setTimeout(() => cvIcon.classList.replace('fa-check', 'fa-file-pdf'), 1800);
     });
   }
+
+  initExperienceCounter();
+  initTimeline();
+
+  initSectionPaging();
 
   // Garantizar que los .certificate-tile con onclick llamen a openPostit incluso si el inline handler falla
   try {
@@ -362,7 +292,15 @@ function init(){
 
   const highlightTile = document.getElementById('experience-highlight-tile');
   const highlightCloseButton = document.getElementById('minsait-highlight-close');
+  const highlightToggle = document.getElementById('minsait-highlight-toggle');
   const experienceSection = document.getElementById('experience');
+
+  // Por debajo de 1280px la nota es una tira que se despliega al tocarla
+  function setExperienceHighlightExpanded(isExpanded) {
+    if (!highlightTile || !highlightToggle) return;
+    highlightTile.classList.toggle('is-expanded', isExpanded);
+    highlightToggle.setAttribute('aria-expanded', String(isExpanded));
+  }
 
   function setExperienceHighlightState(isOpen, animateClose = false) {
     if (!highlightTile) return;
@@ -374,6 +312,7 @@ function init(){
     highlightTile.setAttribute('aria-hidden', String(!isOpen));
 
     if (!isOpen) {
+      setExperienceHighlightExpanded(false);
       if (animateClose) {
         highlightTile.classList.add('is-closing');
         window.setTimeout(() => {
@@ -390,6 +329,20 @@ function init(){
       event.preventDefault();
       experienceHighlightDismissed = true;
       setExperienceHighlightState(false, false);
+    });
+  }
+
+  if (highlightTile && highlightToggle) {
+    highlightToggle.addEventListener('click', () => {
+      setExperienceHighlightExpanded(!highlightTile.classList.contains('is-expanded'));
+    });
+    document.addEventListener('click', (event) => {
+      if (!highlightTile.contains(event.target)) setExperienceHighlightExpanded(false);
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || !highlightTile.classList.contains('is-expanded')) return;
+      if (highlightTile.contains(document.activeElement)) highlightToggle.focus({ preventScroll: true });
+      setExperienceHighlightExpanded(false);
     });
   }
 
@@ -455,417 +408,281 @@ function init(){
     console.warn('welcome icon link binding error', e);
   }
 
-  /* Sincronizar #sidebar2 li con el movimiento de las secciones: cada li sube/ baja con su sección
-     y desaparece cuando la sección no está en viewport. Implementación eficiente con rAF. */
-  const sidebar2 = document.getElementById('sidebar2');
-  if (sidebar2) {
-    const items = Array.from(sidebar2.querySelectorAll('li'));
-    const sections = Array.from(document.querySelectorAll('main > section'));
-
-    // Guardar posiciones iniciales de secciones y elementos para respetar la posición definida en CSS
-    const sectionBaseTops = [];
-    let ticking = false;
-
-    function captureBasePositions() {
-      sectionBaseTops.length = 0;
-      sections.forEach(section => {
-        const r = section.getBoundingClientRect();
-        // baseTop relativo a la ventana en el momento de inicialización
-        sectionBaseTops.push(r.top);
-      });
-
-      items.forEach(li => {
-        li.style.pointerEvents = 'auto';
-        // limpiar transform para partir desde la posición definida por CSS
-        li.style.transform = 'translateY(0px)';
-      });
-    }
-
-    function updateSidebar2Positions() {
-      // Para cada par sección - li, movemos el li exactamente en la cantidad en px
-      // que la sección se ha desplazado verticalmente desde el momento de captura.
-      sections.forEach((section, idx) => {
-        const li = items[idx];
-        if (!li || !section) return;
-        const rect = section.getBoundingClientRect();
-        const baseTop = sectionBaseTops[idx] || 0;
-
-        // delta positivo => sección se desplazó hacia abajo desde la base; negativo => hacia arriba
-        const delta = Math.round(rect.top - baseTop);
-
-        // Aplicar el mismo desplazamiento vertical al li desde su posición CSS original
-        //li.style.transform = `translateY(${delta}px)`;
-
-        // Visibilidad: inicialmente todos visibles; ocultar sólo cuando la sección
-        // ha sido completamente abandonada por arriba (rect.bottom <= 0)
-        const isAbandonedAbove = rect.bottom <= 0;
-        if (isAbandonedAbove) {
-          li.style.pointerEvents = 'none';
-          moveOutOfView(li, delta);
-        } else {
-          li.style.opacity = '1';
-          moveInView(li);
-          li.style.pointerEvents = 'auto';
-        }
-      });
-    }
-
-    moveOutOfView = (element, delta) => {
-      const offset = 50;
-      element.style.transform = `translateY(${delta - offset}px)`;
-    };
-
-    moveInView = (element) => {
-      element.style.transform = `translateY(0px)`;
-    }
-
-    function onScrollOrResize() {
-      if (!ticking) {
-        window.requestAnimationFrame(() => {
-          updateSidebar2Positions();
-          ticking = false;
-        });
-        ticking = true;
-      }
-    }
-
-    // Inicializar bases y positions
-    // Capturamos después de un pequeño delay para que el layout esté estable
-    setTimeout(() => {
-      captureBasePositions();
-      updateSidebar2Positions();
-    }, 50);
-
-    // Recalcular bases en resize (y si cambias layout dinámicamente puedes forzarlo)
-    window.addEventListener('resize', () => {
-      captureBasePositions();
-      onScrollOrResize();
-    });
-
-    // Actualizar al hacer scroll
-    window.addEventListener('scroll', onScrollOrResize, { passive: true });
-  }
-
-  // Swipe indicator: click to go to next section (if any)
-  const swipeRight = document.getElementById('swipeRight');
-  if (swipeRight && !verifyMax768pxWidth()) {
-    swipeRight.addEventListener('click', () => {
-      try {
-        const sections = Array.from(document.querySelectorAll('section'));
-        const currentSection = swipeRight.closest('section');
-        if (!sections.length) return;
-        if (!currentSection) {
-          // fallback: go to second section if exists
-          if (sections.length > 1) {
-            sections[1].scrollIntoView({ behavior: 'smooth' });
-            updateSEOForSection(sections[1].id);
-            history.replaceState(null, '', '#' + (sections[1].id || ''));
-          }
-          return;
-        }
-        const idx = sections.indexOf(currentSection);
-        if (idx >= 0 && idx < sections.length - 1) {
-          const next = sections[idx + 1];
-          next.scrollIntoView({ behavior: 'smooth' });
-          updateSEOForSection(next.id);
-          history.replaceState(null, '', '#' + (next.id || ''));
-          // Update sidebar/navbar active link and svg color if present
-          try {
-            const sidebarLinks = document.querySelectorAll('#sidebar a[href^="#"]');
-            if (sidebarLinks && sidebarLinks.length) {
-              sidebarLinks.forEach(link => {
-                const linkId = (link.getAttribute('href') || '').replace('#','');
-                const svg = link.querySelector('svg');
-                if (linkId === next.id) {
-                  link.classList.add('active-section');
-                  if (svg) svg.style.fill = 'var(--icons-hover)';
-                } else {
-                  link.classList.remove('active-section');
-                  if (svg) svg.style.fill = 'var(--icons-color)';
-                }
-              });
-            }
-          } catch (e) {
-            console.warn('Error updating sidebar active state', e);
-          }
-        }
-      } catch (e) {
-        console.warn('swipeRight click handler error', e);
-      }
-    });
-  }
-  window.addEventListener("resize", function(){
-    updateViewportHeightVar();
-    activateMovementMode();
-
-    setTimeout(() => {
-      captureBasePositions();
-      updateSidebar2Positions();
-    }, 50);
-    // Debounce para evitar ejecuciones repetidas al redimensionar
-    if (!verifyMax768pxWidth()) {
-      if (resizeResetTimer) clearTimeout(resizeResetTimer);
-      resizeResetTimer = setTimeout(() => {
-        resetSidebarAndGoWelcome();
-      }, 160);
-    }
-  });
 }
 
 function verifyMax768pxWidth() {
   return window.matchMedia("(max-width: 768px)").matches;
 }
 
-function verticalMovement(){
-  let currentSectionIndex = 0;
-  let touchStartY = 0;
-  const sections = document.querySelectorAll("section");
-  const sidebarLinks = document.querySelectorAll("#sidebar a[href^='#']");
-  let isScrolling = false;
-  let touchStartX = 0;
-  const isMobile = verifyMax768pxWidth();
+/* Paginación por secciones.
+   Escritorio: la rueda, el teclado y las pestañas llevan de sección en sección, y
+   cualquier otro scroll (barra, foco, buscar en la página) acaba encajado en una.
+   Móvil: scroll libre; aquí solo se marca la sección activa. */
+function initSectionPaging() {
+  const sections = Array.from(document.querySelectorAll('main > section'));
+  const links = Array.from(document.querySelectorAll('#sidebar a[href^="#"], #sidebar2 a[href^="#"]'));
+  const tabs = Array.from(document.querySelectorAll('#sidebar2 li'));
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const hasScrollEnd = 'onscrollend' in window;
+  const WHEEL_LOCK_MS = 500;
 
-  function updateActiveSection() {
-    if (modalOpened) {
-      return;
-    }
-    const scrollPosition = window.scrollY;
+  let current = -1;
+  let animating = false;
+  let animationTimer = null;
+  let resizing = false;
+  let resizeTimer = null;
+  let idleTimer = null;
+  let lastStep = 0;
+  let lastWheelAt = 0;
+  let lastWheelSize = 0;
+  let touchStart = null;
 
+  if (!sections.length) return;
+
+  const isMobile = () => verifyMax768pxWidth();
+  const isTall = (section) => section.offsetHeight > window.innerHeight + 2;
+
+  // La sección que ocupa el centro de la ventana. Comparar con el borde superior
+  // fallaba con el escalado de Windows, donde scrollY queda en 899,2 y no en 900.
+  function sectionInView() {
+    const middle = window.scrollY + window.innerHeight / 2;
+    let found = 0;
     sections.forEach((section, index) => {
-      const { offsetTop: sectionTop, clientHeight: sectionHeight } = section;
+      if (middle >= section.offsetTop) found = index;
+    });
+    return found;
+  }
 
-      if (scrollPosition >= sectionTop && scrollPosition < sectionTop + sectionHeight) {
-        currentSectionIndex = index;
-        const sectionId = section.getAttribute("id");
-
-        sidebarLinks.forEach(link => {
-          const linkId = link.getAttribute("href").slice(1);
-          const svg = link.querySelector("svg");
-
-          if (linkId === sectionId) {
-            link.classList.add("active-section");
-          } else {
-            link.classList.remove("active-section");
-          }
-        });
-          // Actualizar SEO para la sección activa
-          updateSEOForSection(sectionId);
-          activeSectionId = sectionId;
-      }
+  // Las pestañas ya pasadas salen por arriba. Depende solo de la sección activa y
+  // no de medidas tomadas al cargar, así que recargar a media página no las descoloca.
+  function paintTabs() {
+    tabs.forEach((tab, index) => {
+      const passed = index < current;
+      tab.style.transform = passed ? 'translateY(calc(-100vh - 300px))' : 'translateY(0)';
+      tab.style.pointerEvents = passed ? 'none' : 'auto';
+      tab.classList.toggle('pasada', passed);
     });
   }
 
-  function goToSection(targetIndex) {
-    if (targetIndex < 0 || targetIndex >= sections.length) return;
-    currentSectionIndex = targetIndex;
-    const targetSection = sections[currentSectionIndex];
-    if (targetSection) {
-      targetSection.scrollIntoView({ behavior: "smooth", block: "start" });
-      const sectionId = targetSection.getAttribute("id");
-      if (sectionId) {
-        try { history.replaceState(null, "", `#${sectionId}`); } catch (e) {}
-      }
+  function setActive(index, writeUrl = true) {
+    if (index === current) return;
+    current = index;
+    sections[index].classList.add('vista');
+    sections.forEach((section, i) => section.classList.toggle('activa', i === index));
+    const id = sections[index].id;
+    activeSectionId = id;
+    links.forEach((link) => {
+      const isActive = link.getAttribute('href') === `#${id}`;
+      link.classList.toggle('active-section', isActive);
+      if (isActive) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    });
+    paintTabs();
+    updateSEOForSection(id);
+    if (writeUrl) {
+      const url = index === 0 ? location.pathname + location.search : `#${id}`;
+      try { history.replaceState(null, '', url); } catch (e) {}
     }
-    updateActiveSection();
   }
 
-  updateActiveSection();
-
-  const onScroll = () => updateActiveSection();
-  const onWheel = (event) => {
-    if (isMobile) return;
-    event.preventDefault();
-    if (!isScrolling && !modalOpened) {
-      isScrolling = true;
-      setTimeout(() => { isScrolling = false; }, 500);
-
-      if (event.deltaY > 0 && currentSectionIndex < sections.length - 1) {
-        goToSection(currentSectionIndex + 1);
-      } else if (event.deltaY < 0 && currentSectionIndex > 0) {
-        goToSection(currentSectionIndex - 1);
-      }
-    }
-  };
-
-  const onTouchStart = (event) => {
-    touchStartY = event.touches[0].clientY;
-    touchStartX = event.touches[0].clientX;
-  };
-
-  const onTouchMove = (event) => {
-    if (isMobile) return;
-    if (isScrolling || modalOpened) return;
-    const touchEndY = event.touches[0].clientY;
-    const touchEndX = event.touches[0].clientX;
-    const diffY = touchEndY - touchStartY;
-    const diffX = touchEndX - touchStartX;
-
-    // En mobile priorizamos swipe vertical para navegar secciones.
-    if (Math.abs(diffY) < 50 || Math.abs(diffY) < Math.abs(diffX)) return;
-
-    isScrolling = true;
-    setTimeout(() => { isScrolling = false; }, 500);
-
-    if (diffY < 0 && currentSectionIndex < sections.length - 1) {
-      goToSection(currentSectionIndex + 1);
-    } else if (diffY > 0 && currentSectionIndex > 0) {
-      goToSection(currentSectionIndex - 1);
-    }
-  };
-
-  const onSidebarClick = (event) => {
-    if (isMobile) return;
-    const href = event.currentTarget.getAttribute("href") || "";
-    const id = href.startsWith("#") ? href.slice(1) : "";
-    const idx = Array.from(sections).findIndex(section => section.id === id);
-    if (idx >= 0) {
-      event.preventDefault();
-      goToSection(idx);
-    }
-  };
-
-  window.addEventListener("scroll", onScroll);
-  if (!isMobile) {
-    window.addEventListener("wheel", onWheel, { passive: false });
-    window.addEventListener("touchstart", onTouchStart, { passive: true });
-    window.addEventListener("touchmove", onTouchMove, { passive: true });
-    sidebarLinks.forEach(link => link.addEventListener("click", onSidebarClick));
-  }
-
-  return function cleanupVerticalMovement() {
-    window.removeEventListener("scroll", onScroll);
-    if (!isMobile) {
-      window.removeEventListener("wheel", onWheel);
-      window.removeEventListener("touchstart", onTouchStart);
-      window.removeEventListener("touchmove", onTouchMove);
-      sidebarLinks.forEach(link => link.removeEventListener("click", onSidebarClick));
-    }
-  };
-}
-
-function horizontalMovement(){
-  let currentSectionIndex = 0;
-  const sections = document.querySelectorAll("section");
-  const sidebarLinks = document.querySelectorAll("#sidebar a[href^='#']");
-  const sidebar2Tabs = Array.from(document.querySelectorAll("#sidebar2 li")).slice(0, sections.length);
-  let isScrolling = false;
-
-  function updateActiveSection() {
-    if (modalOpened) {
+  function goTo(index, instant = false) {
+    const target = Math.max(0, Math.min(index, sections.length - 1));
+    const top = sections[target].offsetTop;
+    setActive(target);
+    clearTimeout(animationTimer);
+    if (Math.abs(window.scrollY - top) <= 1) {
+      animating = false;
       return;
     }
-    const activeSection = sections[currentSectionIndex];
-    if (!activeSection) return;
-    const sectionId = activeSection.getAttribute("id");
+    if (instant || reducedMotion.matches) {
+      animating = false;
+      window.scrollTo({ top, behavior: 'instant' });
+      return;
+    }
+    animating = true;
+    window.scrollTo({ top, behavior: 'smooth' });
+    // Red de seguridad por si el scroll se interrumpe y no llega a su destino
+    animationTimer = setTimeout(() => {
+      animating = false;
+      settle();
+    }, 1400);
+  }
 
-    sidebarLinks.forEach(link => {
-      const linkId = (link.getAttribute("href") || "").slice(1);
-      const svg = link.querySelector("svg");
+  function step(direction) {
+    const target = current + direction;
+    if (target < 0 || target >= sections.length) return;
+    lastStep = performance.now();
+    goTo(target);
+  }
 
-      if (linkId === sectionId) {
-        link.classList.add("active-section");
-        if (svg) {
-          svg.style.fill = "var(--icons-hover)";
-        }
-      } else {
-        link.classList.remove("active-section");
-        if (svg) {
-          svg.style.fill = "var(--icons-color)";
-        }
-      }
-    });
+  // Encaja la vista cuando el usuario suelta el scroll entre dos secciones
+  function settle() {
+    if (animating || resizing || modalOpened) return;
+    const index = sectionInView();
+    setActive(index);
+    if (isMobile()) return;
+    const section = sections[index];
+    if (isTall(section)) {
+      const start = section.offsetTop;
+      const end = start + section.offsetHeight - window.innerHeight;
+      if (window.scrollY >= start && window.scrollY <= end) return;
+    }
+    goTo(index);
+  }
 
-    if (sectionId) {
-      updateSEOForSection(sectionId);
-      activeSectionId = sectionId;
-      try { history.replaceState(null, "", `#${sectionId}`); } catch (e) {}
+  function onScroll() {
+    if (resizing || modalOpened) return;
+    if (!animating) setActive(sectionInView());
+    if (!hasScrollEnd) {
+      clearTimeout(idleTimer);
+      idleTimer = setTimeout(onScrollEnd, 180);
     }
   }
 
-  function animateDirectionalClasses(fromElement, toElement, forward) {
-    if (!fromElement || !toElement) return;
-
-    const outClass = forward ? "section-slide-out-right" : "section-slide-out-left";
-    const inClass = forward ? "section-slide-in-right" : "section-slide-in-left";
-
-    fromElement.classList.add(outClass);
-    toElement.classList.add(inClass);
-
-    setTimeout(() => {
-      fromElement.classList.remove(outClass);
-      toElement.classList.remove(inClass);
-    }, 360);
+  function onScrollEnd() {
+    if (animating) {
+      // Un scroll interrumpido también avisa: solo vale si ha llegado
+      if (Math.abs(window.scrollY - sections[current].offsetTop) > 2) return;
+      clearTimeout(animationTimer);
+      animating = false;
+    }
+    settle();
   }
 
-  function animateMarkerTransition(fromIndex, toIndex, forward) {
-    const outClass = forward ? "marker-slide-out-right" : "marker-slide-out-left";
-    const inClass = forward ? "marker-slide-in-right" : "marker-slide-in-left";
-
-    const fromLink = sidebarLinks[fromIndex];
-    const toLink = sidebarLinks[toIndex];
-    const fromTab = sidebar2Tabs[fromIndex];
-    const toTab = sidebar2Tabs[toIndex];
-
-    [fromLink, fromTab].forEach(el => el && el.classList.add(outClass));
-    [toLink, toTab].forEach(el => el && el.classList.add(inClass));
-
-    setTimeout(() => {
-      [fromLink, fromTab].forEach(el => el && el.classList.remove(outClass));
-      [toLink, toTab].forEach(el => el && el.classList.remove(inClass));
-    }, 320);
+  // ¿Queda contenido por ver dentro de una sección más alta que la ventana?
+  function hasRoom(direction) {
+    const section = sections[current];
+    if (!isTall(section)) return false;
+    const start = section.offsetTop;
+    const end = start + section.offsetHeight - window.innerHeight;
+    return direction > 0 ? window.scrollY < end - 1 : window.scrollY > start + 1;
   }
 
-  function goToSection(targetIndex) {
-    if (targetIndex < 0 || targetIndex >= sections.length) return;
-    if (targetIndex === currentSectionIndex) return;
-
-    const previousIndex = currentSectionIndex;
-    const previousSection = sections[previousIndex];
-    const nextSection = sections[targetIndex];
-    const forward = targetIndex > previousIndex;
-
-    currentSectionIndex = targetIndex;
-    animateDirectionalClasses(previousSection, nextSection, forward);
-    animateMarkerTransition(previousIndex, targetIndex, forward);
-    nextSection.scrollIntoView({ behavior: "auto", block: "start" });
-    updateActiveSection();
-  }
-
-  updateActiveSection();
-
-  const onWheel = (event) => {
+  function onWheel(event) {
+    // Ctrl + rueda es el zoom del navegador
+    if (isMobile() || event.ctrlKey) return;
+    const size = Math.abs(event.deltaY);
+    const direction = Math.sign(event.deltaY);
+    if (!modalOpened && !animating && direction && hasRoom(direction)) return;
     event.preventDefault();
-    if (!isScrolling && !modalOpened) {
-      isScrolling = true;
-      setTimeout(() => { isScrolling = false; }, 500);
 
-      if (event.deltaY > 0 && currentSectionIndex < sections.length - 1) {
-        goToSection(currentSectionIndex + 1);
-      } else if (event.deltaY < 0 && currentSectionIndex > 0) {
-        goToSection(currentSectionIndex - 1);
-      }
-    }
-  };
+    const now = performance.now();
+    const newGesture = now - lastWheelAt > 120;
+    // La inercia de un trackpad va a menos; una rueda que sigue girando, no
+    const stillPushing = size >= 40 && size >= lastWheelSize;
+    lastWheelAt = now;
+    lastWheelSize = size;
 
-  const onSidebarClick = (event) => {
-    const href = event.currentTarget.getAttribute("href") || "";
-    const id = href.startsWith("#") ? href.slice(1) : "";
-    const idx = Array.from(sections).findIndex(section => section.id === id);
-    if (idx >= 0) {
+    if (modalOpened || size < 4 || now - lastStep < WHEEL_LOCK_MS) return;
+    if (newGesture || stillPushing) step(direction);
+  }
+
+  function onKeyDown(event) {
+    if (isMobile() || modalOpened || event.defaultPrevented) return;
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.key === ' ' && event.target.closest('a, button, input, textarea, select')) return;
+
+    const direction = {
+      ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1, ' ': event.shiftKey ? -1 : 1
+    }[event.key];
+
+    if (direction) {
+      if (!animating && hasRoom(direction)) return;
       event.preventDefault();
-      goToSection(idx);
+      if (!event.repeat || performance.now() - lastStep > WHEEL_LOCK_MS) step(direction);
+    } else if (event.key === 'Home' || event.key === 'End') {
+      event.preventDefault();
+      goTo(event.key === 'Home' ? 0 : sections.length - 1);
     }
-  };
+  }
 
-  window.addEventListener("wheel", onWheel, { passive: false });
-  sidebarLinks.forEach(link => link.addEventListener("click", onSidebarClick));
+  function onTouchStart(event) {
+    touchStart = { x: event.touches[0].clientX, y: event.touches[0].clientY };
+  }
 
-  return function cleanupHorizontalMovement() {
-    window.removeEventListener("wheel", onWheel);
-    sidebarLinks.forEach(link => link.removeEventListener("click", onSidebarClick));
-  };
+  function onTouchMove(event) {
+    if (isMobile() || modalOpened || !touchStart) return;
+    const diffX = event.touches[0].clientX - touchStart.x;
+    const diffY = event.touches[0].clientY - touchStart.y;
+    if (Math.abs(diffY) < 50 || Math.abs(diffY) < Math.abs(diffX)) return;
+    if (hasRoom(diffY < 0 ? 1 : -1)) return;
+    touchStart = null; // un gesto, una sección
+    step(diffY < 0 ? 1 : -1);
+  }
+
+  function onLinkClick(event) {
+    const id = event.currentTarget.getAttribute('href').slice(1);
+    const index = sections.findIndex((section) => section.id === id);
+    if (index < 0) return;
+    event.preventDefault();
+    goTo(index);
+  }
+
+  // Al cambiar el tamaño de la ventana se conserva la sección en la que estabas
+  function onResize() {
+    if (isMobile()) return;
+    resizing = true;
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      resizing = false;
+      goTo(current, true);
+    }, 120);
+  }
+
+  // Tabular hasta un enlace de otra sección lleva a esa sección
+  function onFocusIn(event) {
+    if (isMobile() || modalOpened) return;
+    const index = sections.findIndex((section) => section.contains(event.target));
+    if (index >= 0 && index !== current) goTo(index);
+  }
+
+  // Posición inicial: la de la URL, sin animación y sin animar tampoco las pestañas
+  function restore() {
+    const fromHash = sections.findIndex((section) => `#${section.id}` === location.hash);
+    if (isMobile()) {
+      setActive(sectionInView(), false);
+      return;
+    }
+    goTo(fromHash >= 0 ? fromHash : 0, true);
+  }
+
+  // En escritorio la posición la pone la URL; en móvil, el navegador, que recuerda
+  // el punto exacto dentro de la sección.
+  function applyScrollRestoration() {
+    if ('scrollRestoration' in history) {
+      history.scrollRestoration = isMobile() ? 'auto' : 'manual';
+    }
+  }
+
+  applyScrollRestoration();
+  document.documentElement.classList.add('tabs-sin-animar', 'con-trazos');
+  restore();
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    document.documentElement.classList.remove('tabs-sin-animar');
+  }));
+
+  // Volver con el botón Atrás puede traer la página congelada a mitad de un scroll
+  window.addEventListener('pageshow', (event) => {
+    if (!event.persisted) return;
+    animating = false;
+    resizing = false;
+    settle();
+  });
+  window.addEventListener('hashchange', () => {
+    const index = sections.findIndex((section) => `#${section.id}` === location.hash);
+    if (index >= 0) goTo(index);
+  });
+  window.addEventListener('scroll', onScroll, { passive: true });
+  if (hasScrollEnd) window.addEventListener('scrollend', onScrollEnd);
+  window.addEventListener('wheel', onWheel, { passive: false });
+  window.addEventListener('keydown', onKeyDown);
+  window.addEventListener('touchstart', onTouchStart, { passive: true });
+  window.addEventListener('touchmove', onTouchMove, { passive: true });
+  window.addEventListener('resize', onResize);
+  window.addEventListener('focusin', onFocusIn);
+  window.matchMedia('(max-width: 768px)').addEventListener('change', applyScrollRestoration);
+  links.forEach((link) => link.addEventListener('click', onLinkClick));
 }
-
 
 let darkMode = false;
 let degree = 0;
@@ -913,21 +730,31 @@ const FALLBACK_TRANSLATIONS = {
         ibmLink: "Ver perfil de partner de IBM"
       },
       minsait: {
-        title: "Ingeniero de Software - Minsait",
-        mobileTitle: "Minsait · IBM Partner",
+        title: "Minsait",
+        role: "Ingeniero de Software",
         period: "ene. 2024 - actualidad"
       },
       balearia: {
-        title: "Becario Full-Stack - Baleària",
+        title: "Baleària",
+        role: "Becario Full-Stack",
         period: "nov. 2023 - ene. 2024"
-      }
+      },
+      arribaia: {
+        title: "ArribaIA",
+        role: "Fundador y responsable técnico",
+        period: "sept. 2025 - actualidad"
+      },
+      siteCta: "Visitar la web (se abre en otra pestaña)",
+      today: "Hoy",
+      goal: "Ingeniero sénior"
     },
     projects: {
       title: "Proyectos destacados",
+      itur: "Estudio y hábitos",
       inventory: "Gestor de Inventario",
-      compiler: "Compilador ADA",
-      veritas: "Veritas - Descubre tu Verdad",
-      vosvil: "Vosvil - Concierge de lujo",
+      compiler: "Compilador desde cero",
+      veritas: "Descubre tu Verdad",
+      vosvil: "Concierge de lujo",
       arribaia: "ArribaIA GEO"
     },
     skills: {
@@ -982,21 +809,31 @@ const FALLBACK_TRANSLATIONS = {
         ibmLink: "View IBM partner profile"
       },
       minsait: {
-        title: "Software Engineer - Minsait",
-        mobileTitle: "Minsait · IBM Partner",
+        title: "Minsait",
+        role: "Software Engineer",
         period: "Jan 2024 - Present"
       },
       balearia: {
-        title: "Full-Stack Intern - Baleària",
+        title: "Baleària",
+        role: "Full-Stack Intern",
         period: "Nov 2023 - Jan 2024"
-      }
+      },
+      arribaia: {
+        title: "ArribaIA",
+        role: "Founder and technical lead",
+        period: "Sept 2025 - Present"
+      },
+      siteCta: "Visit website (opens in a new tab)",
+      today: "Today",
+      goal: "Senior engineer"
     },
     projects: {
       title: "Featured Projects",
+      itur: "Study & Habits",
       inventory: "Inventory Manager",
-      compiler: "ADA Compiler",
-      veritas: "Veritas Discover Your Truth",
-      vosvil: "Vosvil Luxury Concierge",
+      compiler: "Compiler from Scratch",
+      veritas: "Discover Your Truth",
+      vosvil: "Luxury Concierge",
       arribaia: "ArribaIA GEO"
     },
     skills: {
@@ -1014,6 +851,11 @@ const FALLBACK_TRANSLATIONS = {
 
 function loadLanguage(lang) {
   console.log(`Loading language: ${lang}`);
+  // La versión pública de Itur se abre en el mismo idioma que el portfolio
+  const iturLink = document.getElementById('itur-link');
+  if (iturLink) {
+    iturLink.href = `https://portatron.taild9c721.ts.net/itur/?lang=${lang === 'es' ? 'es' : 'en'}`;
+  }
   fetch(`assets/${lang}.json`)
     .then(response => {
       if (!response.ok) {
@@ -1032,7 +874,13 @@ function loadLanguage(lang) {
 }
 
 function applyTranslations(data) {
-  activeTranslationData = data;
+  // Solo al cambiar de idioma a mano, no en la primera carga
+  if (fadeOnTranslation) {
+    fadeOnTranslation = false;
+    const root = document.documentElement;
+    root.classList.add('cambia-idioma');
+    setTimeout(() => root.classList.remove('cambia-idioma'), 360);
+  }
   const setText = (id, value) => {
     const el = document.getElementById(id);
     if (el && typeof value === 'string') {
@@ -1046,11 +894,16 @@ function applyTranslations(data) {
 
   document.querySelector('#about h2').textContent = data.about.title;
   document.querySelector('#about p').textContent = data.about.description;
+  if (data.about.social) {
+    document.querySelector('#social a[href*="linkedin"]').setAttribute('aria-label', data.about.social.linkedin);
+    document.querySelector('#social a[href*="github"]').setAttribute('aria-label', data.about.social.github);
+  }
 
   document.querySelector('#skills h2').textContent = data.skills.title;
   document.querySelector('#skills p').textContent = data.skills.description;
 
   document.querySelector('#projects h2').textContent = data.projects.title;
+  setText('itur', data.projects.itur);
   setText('tfg', data.projects.inventory);
   setText('compilador', data.projects.compiler);
   setText('veritas', data.projects.veritas);
@@ -1100,14 +953,20 @@ function applyTranslations(data) {
   setText('minsait-highlight-cta', data.experience.highlight.cta);
   setText('minsait-ibm-link-text', data.experience.highlight.ibmLink);
   setText('minsait-mobile-badge', data.experience.highlight.badge);
-  const isMobileExperience = window.matchMedia && window.matchMedia('(max-width: 768px)').matches;
-  setText('minsait-link-title', isMobileExperience ? data.experience.minsait.mobileTitle : data.experience.minsait.title);
-  setText('balearia-title', data.experience.balearia.title);
+  setText('minsait-link-title', data.experience.minsait.title);
+  setText('minsait-link-role', data.experience.minsait.role);
   setText('balearia-link-title', data.experience.balearia.title);
+  setText('balearia-link-role', data.experience.balearia.role);
+  setText('arribaia-link-title', data.experience.arribaia.title);
+  setText('arribaia-link-role', data.experience.arribaia.role);
   setText('timeline-minsait-period', data.experience.minsait.period);
   setText('timeline-balearia-period', data.experience.balearia.period);
+  setText('timeline-arribaia-period', data.experience.arribaia.period);
+  setText('timeline-today', data.experience.today);
+  setText('timeline-goal', data.experience.goal);
   setText('minsait-link-cta', data.experience.detailsCta);
   setText('balearia-link-cta', data.experience.detailsCta);
+  setText('arribaia-link-cta', data.experience.siteCta);
 
   document.querySelector('#contact h2').textContent = data.contact.title;
   setText('phone-text', data.contact.call);
@@ -1116,16 +975,7 @@ function applyTranslations(data) {
   setText('linkedin-text', data.contact.linkedin);
 
   updateExperienceCounter();
-
-  if (!window.__experienceResponsiveCopyBound) {
-    window.__experienceResponsiveCopyBound = true;
-    window.addEventListener('resize', () => {
-      if (!activeTranslationData) return;
-      const mobile = window.matchMedia && window.matchMedia('(max-width: 768px)').matches;
-      setText('minsait-link-title', mobile ? activeTranslationData.experience.minsait.mobileTitle : activeTranslationData.experience.minsait.title);
-    }, { passive: true });
-  }
-
+  updateTimelineDurations();
 }
 
 function daysInMonthUTC(year, monthIndex) {
@@ -1182,6 +1032,10 @@ function formatExperienceCounter(diff, lang) {
   return `${pluralize(diff.years, 'año', 'años')} ${pluralize(diff.months, 'mes', 'meses')}`;
 }
 
+function getCurrentLang() {
+  return (localStorage.getItem('preferredLang') || document.documentElement.lang || 'es').toLowerCase().startsWith('en') ? 'en' : 'es';
+}
+
 function updateExperienceCounter() {
   const counterEl = document.getElementById('experience-live-counter');
   if (!counterEl) return;
@@ -1191,7 +1045,7 @@ function updateExperienceCounter() {
 
   const startDate = new Date(startText);
   const now = new Date();
-  const lang = (localStorage.getItem('preferredLang') || document.documentElement.lang || 'es').toLowerCase().startsWith('en') ? 'en' : 'es';
+  const lang = getCurrentLang();
 
   if (Number.isNaN(startDate.getTime())) return;
 
@@ -1206,6 +1060,173 @@ function initExperienceCounter() {
   }
   updateExperienceCounter();
   experienceCounterInterval = setInterval(updateExperienceCounter, 1000);
+}
+
+function formatDuration(diff, lang) {
+  const [year, years, month, months, and] = lang === 'en'
+    ? ['year', 'years', 'month', 'months', 'and']
+    : ['año', 'años', 'mes', 'meses', 'y'];
+  const parts = [];
+  if (diff.years) parts.push(pluralize(diff.years, year, years));
+  if (diff.months || !diff.years) parts.push(pluralize(diff.months, month, months));
+  return parts.join(` ${and} `);
+}
+
+// Duración de cada puesto y, en --m, el hueco que deja debajo: la raíz de los
+// meses que pasan hasta que empieza el siguiente (el último, hasta hoy)
+function updateTimelineDurations() {
+  const jobs = Array.from(document.querySelectorAll('.tl .puesto'));
+  const lang = getCurrentLang();
+  const now = new Date();
+
+  jobs.forEach((job, index) => {
+    const start = new Date(job.dataset.start);
+    const end = job.dataset.end ? new Date(job.dataset.end) : now;
+    const next = jobs[index + 1] ? new Date(jobs[index + 1].dataset.start) : now;
+    const gap = getCalendarDiff(start, next);
+    job.style.setProperty('--m', Math.sqrt(gap.years * 12 + gap.months).toFixed(2));
+    job.querySelector('.tl-duracion').textContent = formatDuration(getCalendarDiff(start, end), lang);
+  });
+}
+
+/* Cronograma: línea recta con una bifurcación para ArribaIA.
+   La línea se traza de arriba abajo al llegar a la sección, y cada pieza recibe en
+   --q (de 0 a 1) cuánto lleva dibujado; el resto es CSS. Sin JavaScript --q vale 1. */
+function initTimeline() {
+  const list = document.querySelector('.tl');
+  if (!list) return;
+
+  const [trunk, branch, future] = list.querySelectorAll('.tl-trazo path');
+  const items = Array.from(list.querySelectorAll('li'));
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const DRAW_MS = 1900;
+  // El boli llega a la meta al 80 % del tiempo; el resto es para que la meta aparezca
+  const PEN_SPEED = 1.25;
+  const ITEM_SPAN = 0.25;
+
+  let layout = null;
+  let drawn = 0;
+  let target = 0;
+  let lastFrame = 0;
+  let running = false;
+
+  const clamp = (value) => Math.max(0, Math.min(1, value));
+
+  // Alturas de la rama a intervalos iguales de su longitud. En las curvas hay más línea
+  // que altura: con esto la rama se dibuja a la par de la principal.
+  function heightsAlong(path) {
+    const length = path.getTotalLength();
+    const steps = Math.max(2, Math.round(length / 3));
+    return Array.from({ length: steps + 1 }, (_, index) => path.getPointAtLength(length * index / steps).y);
+  }
+
+  function portionAbove(heights, y) {
+    const index = heights.findIndex((height) => height > y);
+    if (index <= 0) return index < 0 ? 1 : 0;
+    const from = heights[index - 1];
+    return (index - 1 + (y - from) / (heights[index] - from)) / (heights.length - 1);
+  }
+
+  // offsetTop/offsetLeft y no getBoundingClientRect: dan el tamaño final aunque el
+  // logotipo esté todavía encogido
+  function centerOf(element) {
+    let x = element.offsetWidth / 2;
+    let y = element.offsetHeight / 2;
+    for (let node = element; node && node !== list; node = node.offsetParent) {
+      x += node.offsetLeft;
+      y += node.offsetTop;
+    }
+    const half = element.offsetHeight / 2;
+    return { x, y, top: y - half, bottom: y + half };
+  }
+
+  function measure() {
+    if (!list.offsetHeight) return;
+    const marks = items.map((item) => centerOf(item.querySelector('.tl-logo, .tl-punto')));
+    const [today, goal] = marks.slice(-2);
+    const { x, y: start } = marks[0];
+
+    layout = {
+      marks,
+      start,
+      height: goal.y - start,
+      today: today.y,
+      future: { x, from: today.bottom + 6, to: goal.top - 5 },
+      branch: null
+    };
+    trunk.setAttribute('d', `M${x} ${start}V${today.y}`);
+
+    // La rama sale de la principal, baja en paralelo y vuelve justo antes de «Hoy»
+    const index = items.findIndex((item) => item.classList.contains('par'));
+    if (index > 0) {
+      const mark = marks[index];
+      const from = Math.max(marks[index - 1].bottom + 2, mark.top - 46);
+      const bend = (mark.top - from) * 0.62;
+      const to = today.top - 8;
+      const back = Math.min(44, Math.max(16, to - mark.bottom));
+      branch.setAttribute('d',
+        `M${x} ${from}C${x} ${from + bend} ${mark.x} ${mark.top - bend} ${mark.x} ${mark.top}` +
+        `V${to - back}C${mark.x} ${to - back * 0.38} ${x} ${to - back * 0.62} ${x} ${to}`
+      );
+      layout.branch = heightsAlong(branch);
+    }
+    paint();
+  }
+
+  function paint() {
+    if (!layout) return;
+    const progress = drawn * PEN_SPEED;
+    const pen = layout.start + progress * layout.height;
+    const { x, from, to } = layout.future;
+    trunk.style.setProperty('--q', clamp((pen - layout.start) / (layout.today - layout.start)).toFixed(4));
+    if (layout.branch) branch.style.setProperty('--q', portionAbove(layout.branch, pen).toFixed(4));
+    future.setAttribute('d', pen > from ? `M${x} ${from}V${Math.min(pen, to).toFixed(1)}` : '');
+    items.forEach((item, index) => {
+      const reached = (layout.marks[index].y - layout.start) / layout.height;
+      item.style.setProperty('--q', clamp((progress - reached) / ITEM_SPAN).toFixed(4));
+    });
+  }
+
+  function frame(now) {
+    drawn = Math.min(target, drawn + Math.max(0, Math.min(50, now - lastFrame)) / DRAW_MS);
+    lastFrame = now;
+    paint();
+    running = drawn < target;
+    if (running) requestAnimationFrame(frame);
+  }
+
+  // visible: parte del cronograma a la vista o, si es más alto que la pantalla, parte
+  // de la pantalla que llena. A medias se dibuja a medias; solo se borra al salir del todo.
+  function onVisibility(visible) {
+    if (reducedMotion.matches) {
+      drawn = target = 1;
+      paint();
+    } else if (!visible) {
+      drawn = target = 0;
+      paint();
+    } else {
+      target = Math.max(target, clamp((visible - 0.25) / 0.7));
+      if (drawn < target && !running) {
+        running = true;
+        lastFrame = performance.now();
+        requestAnimationFrame(frame);
+      }
+    }
+  }
+
+  updateTimelineDurations();
+  measure();
+
+  // También cada fila: cambiar de idioma puede moverlas sin que cambie el alto total
+  const resizeObserver = new ResizeObserver(measure);
+  [list, ...items].forEach((element) => resizeObserver.observe(element));
+
+  new IntersectionObserver((entries) => {
+    const entry = entries[entries.length - 1];
+    const viewport = entry.rootBounds ? entry.rootBounds.height : window.innerHeight;
+    const full = Math.min(entry.boundingClientRect.height, viewport);
+    onVisibility(entry.isIntersecting && full ? entry.intersectionRect.height / full : 0);
+  }, { threshold: Array.from({ length: 41 }, (_, index) => index / 40) }).observe(list);
 }
 
 // Popups estilo post-it: reutilizan la animación de "experiencia destacada"

@@ -47,23 +47,33 @@
       "ibmLink": "Ver perfil de partner de IBM"
     },
     "minsait": {
-      "title": "Ingeniero de Software - Minsait",
-      "mobileTitle": "Minsait · IBM Partner",
+      "title": "Minsait",
+      "role": "Ingeniero de Software",
       "period": "ene. 2024 - actualidad"
     },
 
   "balearia": {
-        "title": "Becario Full-Stack - Baleària",
+        "title": "Baleària",
+        "role": "Becario Full-Stack",
         "period": "nov. 2023 - ene. 2024"
-    }
+    },
+    "arribaia": {
+      "title": "ArribaIA",
+      "role": "Fundador y responsable técnico",
+      "period": "sept. 2025 - actualidad"
+    },
+    "siteCta": "Visitar la web (se abre en otra pestaña)",
+    "today": "Hoy",
+    "goal": "Ingeniero sénior"
   },
   "projects": {
     "title": "Proyectos destacados",
+    "itur": "Estudio y hábitos",
     "inventory": "Gestor de Inventario Web",
     "portfolio": "Portafolio Personal",
-    "compiler": "Compilador ADA",
-    "veritas": "Veritas - Descubre tu Verdad",
-    "vosvil": "Vosvil - Concierge de lujo",
+    "compiler": "Compilador desde cero",
+    "veritas": "Descubre tu Verdad",
+    "vosvil": "Concierge de lujo",
     "arribaia": "ArribaIA GEO"
   },
 

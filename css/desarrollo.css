@@ -1,0 +1,27 @@
+/* Página desarrollo.html: mandos y marcos */
+:root { --tinta: #133147; --linea: rgba(19, 49, 71, 0.28); }
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px clamp(16px, 3vw, 48px) 48px;
+  color: var(--tinta);
+  font: 400 1rem/1.5 'Manrope', 'Segoe UI', sans-serif;
+  background: #f1f1f8 url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40'><path d='M20 0V40M0 20H40' stroke='%2303a9f4' stroke-opacity='0.16'/></svg>");
+}
+h1 { margin: 0; font: 700 2rem/1.1 'Montserrat', sans-serif; }
+header p { margin: 6px 0 20px; }
+#mandos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; margin-bottom: 24px; }
+fieldset { min-width: 0; margin: 0; padding: 10px 16px 14px; border: 1.5px solid var(--linea); border-radius: 13px 10px 12px 9px; background: #fff; }
+legend { padding: 0 6px; font-weight: 700; }
+button, select { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 1.5px solid var(--linea); border-radius: 9px; background: #fff; color: inherit; font: 600 0.95rem 'Manrope', sans-serif; cursor: pointer; }
+button:focus-visible, select:focus-visible { outline: 3px solid #ff9800; outline-offset: 2px; }
+.entorno { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; }
+.entorno label { display: grid; gap: 2px; font-size: 0.85rem; }
+#aviso { padding: 12px 16px; border-radius: 10px; background: #ffe0b2; font-weight: 600; }
+main { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 28px; align-items: start; }
+figure { margin: 0; }
+figcaption { margin-bottom: 8px; font-size: 0.9rem; font-weight: 600; }
+.marco { overflow: hidden; border: 1.5px solid var(--tinta); border-radius: 10px; background: #fff; box-shadow: 0 10px 24px rgba(19, 49, 71, 0.18); }
+.movil .marco { border-width: 6px; border-radius: 30px; }
+iframe { display: block; border: 0; transform-origin: 0 0; }
+@media (max-width: 900px) { main { grid-template-columns: minmax(0, 1fr); } .movil { justify-self: center; order: -1; } }

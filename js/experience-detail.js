@@ -163,7 +163,7 @@
       logoEl.alt = `${data.company} logo`;
     }
 
-    $('back-link').textContent = langPack.back;
+    $('back-text').textContent = langPack.back;
     $('detail-role').textContent = data.role;
     $('detail-company').textContent = data.company;
     $('detail-period').textContent = data.period;

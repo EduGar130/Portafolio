@@ -136,3 +136,21 @@ h1, h2, h3, .logo-text { font-family: 'Cormorant Garamond', serif; letter-spacin
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
+
+/* Microinteracciones */
+:is(a, button, summary):focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+.faq-item summary:focus-visible { outline-offset: -4px; border-radius: 0.75rem; }
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.btn, .btn-icon, .back-to-top):active { scale: .95; }
+  .btn-icon .icon, .step-icon, .premium-card-icon { transition: rotate .45s cubic-bezier(.22, 1, .36, 1), scale .45s cubic-bezier(.22, 1, .36, 1); }
+  .faq-item[open] p { animation: respuesta .35s ease-out; }
+  @keyframes respuesta { from { opacity: 0; translate: 0 -8px; } }
+
+  @media (hover: hover) {
+    #themeToggle:hover .icon { rotate: -25deg; }
+    .step-card:hover .step-icon, .premium-card:hover .premium-card-icon { scale: 1.12; rotate: -6deg; }
+    .back-to-top svg { transition: translate .3s cubic-bezier(.22, 1, .36, 1); }
+    .back-to-top:hover svg { translate: 0 -3px; }
+  }
+}

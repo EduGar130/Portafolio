@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Banco de pruebas: no se enlaza desde el portfolio ni se indexa -->
+  <meta name="robots" content="noindex,nofollow">
+  <title>Desarrollo | eduardogr.com</title>
+  <link rel="icon" href="img/ico/favicon.ico" type="image/x-icon">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Montserrat:wght@700&display=swap">
+  <link rel="stylesheet" href="css/desarrollo.css">
+</head>
+<body>
+  <header>
+    <h1>Desarrollo</h1>
+    <p>El portfolio real en PC y en móvil a la vez, para revisar cualquier paleta, sección, tema e idioma.</p>
+  </header>
+
+  <form id="mandos">
+    <fieldset class="entorno">
+      <legend>Situación</legend>
+      <label>Paleta <select name="paleta"><option value="web">La de la web</option><option value="mediterraneo">Mediterráneo</option><option value="rotuladores">Rotuladores</option><option value="otono">Otoño</option><option value="tinta">Tinta</option></select></label>
+      <label>Sección <select name="seccion">
+        <option value="welcome-section">Bienvenida</option>
+        <option value="experience">Experiencia</option>
+        <option value="about">Sobre mí</option>
+        <option value="skills">Habilidades</option>
+        <option value="projects">Proyectos</option>
+        <option value="certificates">Certificados</option>
+        <option value="contact">Contacto</option>
+      </select></label>
+      <label>Tema <select name="tema"><option value="light">Claro</option><option value="dark">Oscuro</option></select></label>
+      <label>Idioma <select name="idioma"><option value="es">Español</option><option value="en">English</option></select></label>
+      <button type="button" id="recargar">Recargar donde estoy</button>
+    </fieldset>
+  </form>
+
+  <p id="aviso" hidden>Esta página necesita un servidor local: ábrela con Live Server en vez de hacer doble clic en el fichero.</p>
+
+  <main>
+    <figure class="pc">
+      <figcaption>PC · 1440 × 900</figcaption>
+      <div class="marco"><iframe title="Portfolio en PC" width="1440" height="900"></iframe></div>
+    </figure>
+    <figure class="movil">
+      <figcaption>Móvil · 393 × 852</figcaption>
+      <div class="marco"><iframe title="Portfolio en móvil" width="393" height="852"></iframe></div>
+    </figure>
+  </main>
+
+  <script src="js/desarrollo.js"></script>
+</body>
+</html>

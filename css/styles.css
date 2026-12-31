@@ -464,8 +464,14 @@ button:hover,
 
 .experience-live-panel {
   position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 10px;
   width: min(760px, 100%);
-  padding: 14px 20px;
+  box-sizing: border-box;
+  padding: 7px 20px;
   border-radius: 12px 15px 11px 16px / 15px 11px 16px 12px;
   border: 2px solid transparent;
   background: rgba(255, 255, 255, 0.38);
@@ -492,9 +498,9 @@ button:hover,
 }
 
 #experience-live-counter {
-  margin-top: 6px;
   font-family: 'Caveat', 'Segoe Print', cursive;
-  font-size: clamp(1.45rem, 2.7vw, 2.2rem);
+  font-size: 1.7rem;
+  line-height: 1.2;
   color: var(--accent-color);
 }
 
@@ -504,62 +510,182 @@ button:hover,
 }
 
 .experience-timeline-title {
-  margin-top: 6px;
+  margin-block: 6px 4px;
 }
 
-.experience-timeline {
+/* Cronograma. --q (de 0 a 1) es cuánto se ha trazado cada pieza: la
+   mueve initTimeline() y, sin JavaScript, vale 1. --m es el hueco tras cada puesto. */
+.tl {
+  --lg: 46px;
+  --rama: 42px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
   width: min(760px, 100%);
+  /* svh: con dvh el cronograma cambiaría de alto al esconderse la barra del móvil */
+  min-height: clamp(400px, 58svh, 520px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+.tl li {
   position: relative;
-  display: grid;
-  gap: 10px;
-  padding-left: 34px;
+  flex: 0 0 auto;
 }
 
-/* Hand-sketched connecting line: a wobbly pen stroke instead of a ruled
-   line. The mask itself carries the top/bottom fade (intersected with the
-   wave shape) so the line's own alpha fades out - no painted-over patch
-   that has to fight the paper texture behind it. */
-.experience-timeline::before {
-  content: '';
+.tl .puesto {
+  flex: var(--m) 0 auto;
+  padding-bottom: 8px;
+}
+
+.tl .par {
+  padding-left: var(--rama);
+}
+
+.tl .hoy {
+  padding-bottom: 22px;
+}
+
+.tl-fila {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.tl-trazo {
   position: absolute;
-  left: 4px;
-  top: -16px;
-  bottom: -16px;
-  width: 18px;
-  background-color: color-mix(in srgb, var(--accent-color) 74%, transparent);
-  -webkit-mask-image:
-    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='18' height='36'><path d='M9 0 C3 5, 15 9, 9 14 C3 19, 15 23, 9 28 C5 30, 12 33, 9 36' stroke='black' stroke-width='2.4' fill='none' stroke-linecap='round'/></svg>"),
-    linear-gradient(to bottom, transparent 0, black 26px, black calc(100% - 26px), transparent 100%);
-  -webkit-mask-repeat: repeat-y, no-repeat;
-  -webkit-mask-size: 18px 36px, 100% 100%;
-  -webkit-mask-composite: source-in;
-  mask-image:
-    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='18' height='36'><path d='M9 0 C3 5, 15 9, 9 14 C3 19, 15 23, 9 28 C5 30, 12 33, 9 36' stroke='black' stroke-width='2.4' fill='none' stroke-linecap='round'/></svg>"),
-    linear-gradient(to bottom, transparent 0, black 26px, black calc(100% - 26px), transparent 100%);
-  mask-repeat: repeat-y, no-repeat;
-  mask-size: 18px 36px, 100% 100%;
-  mask-composite: intersect;
-}
-
-.timeline-row {
-  position: relative;
-}
-
-.timeline-dot {
-  position: absolute;
-  left: -26px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 13px;
-  height: 13px;
-  border-radius: 48% 52% 47% 53% / 53% 47% 53% 47%;
-  background: var(--accent-color);
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.75);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
   pointer-events: none;
 }
 
-.timeline-row:has(.timeline-item.current) .timeline-dot {
+.tl-trazo path {
+  fill: none;
+  stroke: var(--accent-color);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tl-trazo :is(.l, .r) {
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--q, 1));
+}
+
+.tl-trazo .r {
+  stroke: color-mix(in srgb, var(--accent-color) 62%, var(--text-color));
+}
+
+.tl-trazo .f {
+  stroke-dasharray: 1 8;
+}
+
+.tl-logo {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--lg);
+  height: var(--lg);
+  border-radius: 13px 10px 12px 9px / 9px 12px 10px 13px;
+  background: var(--c);
+  color: #fff;
+  box-shadow: var(--shadow-s);
+  scale: calc(.55 + var(--q, 1) * .45);
+  opacity: calc(var(--q, 1) * 5);
+}
+
+.tl-logo svg {
+  width: 76%;
+  height: 76%;
+  overflow: visible;
+}
+
+.tl li svg path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--q, 1));
+}
+
+.tl-texto {
+  flex: 1;
+  min-width: 0;
+  opacity: calc(var(--q, 1) * 2.2 - .5);
+  translate: calc((1 - var(--q, 1)) * 12px) 0;
+}
+
+.tl-punto {
+  flex: none;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin: 0 calc((var(--lg) - 20px) / 2);
+  border-radius: 48% 52% 47% 53% / 53% 47% 53% 47%;
   background: #1f9d63;
+  scale: var(--q, 1);
+}
+
+.tl .meta .tl-punto {
+  width: 32px;
+  height: 32px;
+  margin: 0 calc((var(--lg) - 32px) / 2);
+  border: 2px dashed var(--accent-color);
+  background: none;
+  color: var(--text-color);
+}
+
+.tl .meta svg {
+  width: 17px;
+  height: 17px;
+}
+
+.tl .meta .tl-texto {
+  font-family: 'Caveat', 'Segoe Print', cursive;
+  font-size: 1.6rem;
+  line-height: 1.2;
+}
+
+/* Sin JavaScript nadie mide los trazos: la línea, la rama y los puntos van con bordes */
+@media (scripting: none) {
+  .tl li:not(.meta)::before,
+  .tl li.par::after {
+    content: '';
+    position: absolute;
+    left: calc(var(--lg) / 2 - 1px);
+    top: 24px;
+    bottom: -24px;
+    border-left: 2.6px solid var(--accent-color);
+  }
+
+  .tl li.par::before {
+    top: -30px;
+  }
+
+  .tl li.par::after {
+    top: -14px;
+    bottom: 4px;
+    z-index: -1;
+    width: var(--rama);
+    box-sizing: border-box;
+    border: 2.6px solid color-mix(in srgb, var(--accent-color) 62%, var(--text-color));
+    border-left: 0;
+    border-radius: 0 18px 18px 0;
+  }
+
+  .tl li.hoy::before {
+    top: 28px;
+    bottom: 5px;
+    border-left-style: dotted;
+  }
 }
 
 .timeline-item {
@@ -588,15 +714,15 @@ button:hover,
   pointer-events: none;
 }
 
-.timeline-row:nth-child(odd) .timeline-item {
+.tl .puesto:where(:nth-of-type(odd)) .timeline-item {
   transform: rotate(-0.5deg);
 }
 
-.timeline-row:nth-child(even) .timeline-item {
+.tl .puesto:where(:nth-of-type(even)) .timeline-item {
   transform: rotate(0.5deg);
 }
 
-.timeline-item:hover {
+.tl .puesto .timeline-item:hover {
   transform: rotate(0deg) translateY(-3px);
   box-shadow: var(--shadow-m);
 }
@@ -606,7 +732,10 @@ button:hover,
 }
 
 .timeline-date {
-  margin: 0 0 2px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  margin-left: auto;
   font-size: 0.86rem;
   opacity: 0.86;
 }
@@ -617,29 +746,6 @@ button:hover,
   gap: 10px;
   justify-content: space-between;
   text-align: left;
-}
-
-.experience-link i {
-  margin-left: auto;
-}
-
-.experience-link-logo {
-  width: 38px;
-  height: 38px;
-  border-radius: 9px;
-  overflow: hidden;
-  flex: 0 0 auto;
-  border: 1px solid rgba(19, 49, 71, 0.28);
-  background: rgba(255, 255, 255, 0.56);
-}
-
-.experience-link-logo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
-  display: block;
-  transform: scale(1.2);
 }
 
 .experience-link-copy {
@@ -654,11 +760,10 @@ button:hover,
   font-size: clamp(1.02rem, 1.75vw, 1.24rem);
 }
 
-.experience-link-copy small {
-  font-size: 0.84rem;
-  opacity: 0.8;
+.experience-link-copy > span {
+  font-size: 0.92rem;
 }
-  
+
 section {
   /* border-top-left-radius: 10px; */
   height: 100dvh;
@@ -1137,6 +1242,56 @@ section {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -4px 10px rgba(0, 0, 0, 0.16), 0 4px 14px rgba(0, 0, 0, 0.5);
 }
 
+/* Itur: el icono de la app extendido a botón. Mismo degradado que el icono en
+   los dos temas y, en cada esquina, la órbita doble de su aro en el orden del
+   logo. Las órbitas crecen al pasar el ratón: --aro es el radio interior. */
+@property --aro {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 15px;
+}
+
+.itur-btn {
+  --aro: 15px;
+  --f: calc(var(--aro) + 4px);
+  --g: calc(var(--aro) + 9px);
+  --h: calc(var(--aro) + 11px);
+  border: none;
+  background:
+    radial-gradient(circle at 0 0, #0000 var(--aro), #10c4bc calc(var(--aro) + .5px) var(--f), #0000 calc(var(--f) + .5px) var(--g), #10c4bc88 calc(var(--g) + .5px) var(--h), #0000 calc(var(--h) + .5px)),
+    radial-gradient(circle at 100% 0, #0000 var(--aro), #f4032f calc(var(--aro) + .5px) var(--f), #0000 calc(var(--f) + .5px) var(--g), #f4032f88 calc(var(--g) + .5px) var(--h), #0000 calc(var(--h) + .5px)),
+    radial-gradient(circle at 0 100%, #0000 var(--aro), #f0b700 calc(var(--aro) + .5px) var(--f), #0000 calc(var(--f) + .5px) var(--g), #f0b70088 calc(var(--g) + .5px) var(--h), #0000 calc(var(--h) + .5px)),
+    radial-gradient(circle at 100% 100%, #0000 var(--aro), #5649d9 calc(var(--aro) + .5px) var(--f), #0000 calc(var(--f) + .5px) var(--g), #5649d9 calc(var(--g) + .5px) var(--h), #0000 calc(var(--h) + .5px)),
+    linear-gradient(180deg, #262a33, #0c0e12);
+  transition: --aro .45s cubic-bezier(.22, 1, .36, 1), box-shadow .25s ease;
+  box-shadow: inset 0 1px 0 rgba(232, 235, 240, 0.12), 0 2px 8px rgba(12, 14, 18, 0.4);
+  --ink-color: rgba(232, 235, 240, 0.34);
+}
+
+.itur-btn h3 {
+  color: #e8ebf0;
+  font-family: 'Geist', 'Segoe UI', system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.itur-btn h3 span {
+  font-weight: 500;
+  color: #b4bcc9;
+}
+
+.itur-btn:is(:hover, :focus-within) {
+  --aro: 18px;
+}
+
+.itur-btn .project-btn-logo {
+  border-radius: 22%;
+}
+
+.dark-mode .itur-btn {
+  box-shadow: inset 0 1px 0 rgba(232, 235, 240, 0.16), 0 4px 14px rgba(0, 0, 0, 0.6);
+}
+
 .inventory-btn {
   border: none;
   background:
@@ -1169,6 +1324,12 @@ section {
     url('../img/carton.webp');
   background-size: cover;
   background-position: center;
+}
+
+.dark-mode .inventory-btn h3,
+.dark-mode .inventory-btn .project-btn-logo i {
+  color: #f3dcb6;
+  text-shadow: 0 1px 2px rgba(20, 13, 4, 0.7);
 }
 
 /* Compilador ADA: a retro phosphor terminal - a compiler reads like code
@@ -1396,6 +1557,11 @@ section a:has(> i:only-child):nth-child(even) > i {
   background-color: var(--sidebar-separator7);
   padding-top: 455px;
   z-index: 2002;
+}
+
+/* Al cargar, las pestañas aparecen ya en su sitio */
+.tabs-sin-animar #sidebar2 li {
+  transition: none;
 }
 
 .blur {
@@ -1842,6 +2008,33 @@ main {
   to { transform: translateX(0); opacity: 1; }
 }
 
+/* Portátiles: el cronograma cabe entero, con su meta */
+@media (min-width: 769px) and (max-height: 780px) {
+  #experience .experience-board {
+    gap: 10px;
+    padding-block: 0;
+  }
+
+  #experience-title {
+    margin-top: 0;
+  }
+
+  .experience-timeline-title {
+    margin-block: 4px 2px;
+    font-size: 1.5rem;
+  }
+}
+
+/* Ventanas muy bajas (o con zoom): la sección crece en vez de recortar su contenido */
+@media (min-width: 769px) and (max-height: 600px) {
+  section {
+    height: auto;
+    min-height: 100dvh;
+    padding-block: 20px;
+    box-sizing: border-box;
+  }
+}
+
 #too-small,
 #swipeIndicator {
   display:none;
@@ -1908,6 +2101,28 @@ main {
   .certificates-container {
       grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       margin: 0px 15px;
+  }
+
+  /* Los proyectos van en una columna; los certificados siguen como estaban */
+  #projects .certificates-container {
+    grid-template-columns: 1fr;
+    /* mismo ancho en los dos idiomas: antes dependía del largo del título */
+    align-self: stretch;
+  }
+
+  /* En columnas estrechas, justificar abre huecos entre palabras */
+  section p {
+    text-align: left;
+  }
+
+  /* Los tres iconos de Habilidades, en una sola fila */
+  .skill-icons ul {
+    flex-wrap: nowrap;
+    gap: 0;
+  }
+
+  .skill-icons a:has(> i:only-child) > i {
+    margin: 16px 10px;
   }
 
 
@@ -2105,13 +2320,6 @@ main {
     min-width: 0;
   }
 
-  /* The ambient experience highlight stays desktop-only (it's tied to
-     scroll position there), but the click-triggered postit popups (C1,
-     degree) still need to open on mobile. */
-  .experience-highlight-tile:not(.postit-popup) {
-    display: none;
-  }
-
   .postit-popup {
     width: min(90vw, 480px);
   }
@@ -2148,45 +2356,6 @@ main {
 
   .experience-highlight-footer {
     gap: 0.5rem 0.7rem;
-  }
-
-  .experience-mobile-badge {
-    display: inline-flex;
-    align-items: center;
-    align-self: flex-start;
-    margin-top: 0.35rem;
-    padding: 0.2rem 0.58rem;
-    border-radius: 999px;
-    background: linear-gradient(180deg, rgba(255, 253, 232, 0.96), rgba(255, 239, 133, 0.92));
-    border: 1px solid rgba(132, 92, 0, 0.24);
-    color: #3f2a00;
-    font-size: 0.72rem;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    box-shadow:
-      0 5px 12px rgba(73, 49, 0, 0.12),
-      0 0 0 1px rgba(132, 92, 0, 0.08),
-      0 0 18px rgba(255, 222, 96, 0.12);
-    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
-    transition:
-      transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-      box-shadow 0.22s ease,
-      filter 0.22s ease;
-    will-change: transform, box-shadow, filter;
-  }
-
-  .experience-mobile-badge:hover {
-    transform: translateY(-1px) scale(1.05);
-    box-shadow:
-      0 8px 16px rgba(73, 49, 0, 0.16),
-      0 0 0 1px rgba(132, 92, 0, 0.12),
-      0 0 22px rgba(255, 222, 96, 0.18);
-    filter: brightness(1.02);
-  }
-
-  .experience-mobile-badge:active {
-    transform: translateY(0) scale(1.02);
   }
 
   section > .about,
@@ -2648,10 +2817,6 @@ main {
   outline-offset: 3px;
 }
 
-.experience-mobile-badge {
-  display: none;
-}
-
 /* Post-it peel: the note unrolls down from its top edge as if pulled off
    a pad, with a little paper-wobble as it settles onto the page. */
 @keyframes experience-highlight-enter {
@@ -2688,65 +2853,201 @@ main {
   }
 }
 
+/* ===== Experiencia destacada: nota al margen =====
+   Desde 1280px, un post-it pegado con cinta junto al cronograma, sin taparlo.
+   Por debajo, una tira al pie que se despliega al tocarla. Todo va colgado del
+   id para no tocar los post-its de Certificados, que usan el mismo componente. */
+#experience-highlight-tile {
+  max-height: none;
+  filter: none;
+  animation: none;
+}
+/* Cerrada no debe poder recibir el foco */
+#experience-highlight-tile:not(.is-open) { visibility: hidden; }
+#experience-highlight-tile :is(p, h3, .experience-highlight-meta) { text-align: left; }
+#experience-highlight-tile h3 { font-size: 1.75rem; line-height: 1.05; }
+#experience-highlight-tile .experience-highlight-subtitle { display: none; }
+#experience-highlight-tile .experience-highlight-description { font-size: 1rem; line-height: 1.5; }
+#experience-highlight-tile .experience-highlight-action { margin-left: 0; min-height: 44px; }
+.nota-abrir { display: none; }
+
+@media (min-width: 1280px) {
+  #experience { overflow-x: clip; }
+  #experience .experience-board > :not(article) {
+    position: relative;
+    left: 0;
+    transition: left .5s cubic-bezier(.22, 1, .36, 1);
+  }
+  #experience:has(#experience-highlight-tile.is-open) .experience-board > :not(article) { left: -165px; }
+
+  #experience-highlight-tile {
+    position: absolute;
+    left: auto;
+    right: clamp(20px, 3.2vw, 90px);
+    width: 284px;
+    transform-origin: 50% 0;
+    transform: translateY(-50%) perspective(900px) rotateX(-80deg) rotate(5deg);
+    transition: opacity .2s ease, transform .6s cubic-bezier(.2, 1.3, .4, 1), visibility .2s;
+  }
+  #experience-highlight-tile.is-open { transform: translateY(-50%) perspective(900px) rotateX(0) rotate(2.4deg); }
+  /* cinta adhesiva */
+  #experience-highlight-tile::before {
+    content: '';
+    position: absolute;
+    z-index: 2;
+    top: -13px;
+    left: 50%;
+    width: 96px;
+    height: 26px;
+    background: rgba(140, 205, 238, .72);
+    transform: translateX(-50%) rotate(-3deg);
+    clip-path: polygon(0 0, 3% 20%, 0 40%, 3% 60%, 0 80%, 3% 100%, 100% 100%, 97% 80%, 100% 60%, 97% 40%, 100% 20%, 97% 0);
+  }
+  #experience-highlight-tile .experience-highlight-sheet { padding: 24px 20px 20px; }
+  #experience-highlight-tile .minsait-proof-image { width: 58px; }
+  #experience-highlight-tile .ibm-proof-image { width: 66px; }
+}
+
+@media (max-width: 1279.98px) {
+  #experience-highlight-tile {
+    --alto: 64px;
+    top: auto;
+    bottom: 16px;
+    left: calc(50% + 35px);
+    width: min(440px, calc(100vw - 100px));
+    transform: translate(-50%, 24px);
+    transition: opacity .2s ease, transform .4s cubic-bezier(.22, 1, .36, 1), visibility .2s;
+  }
+  #experience-highlight-tile.is-open { transform: translate(-50%, 0) rotate(-.6deg); }
+  #experience-highlight-tile .experience-highlight-sheet {
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr) 40px;
+    column-gap: 12px;
+    align-items: center;
+    max-height: var(--alto);
+    padding: 9px 12px 14px;
+    box-sizing: border-box;
+    box-shadow: 0 8px 18px rgba(58, 36, 0, .3);
+    transition: max-height .4s cubic-bezier(.22, 1, .36, 1);
+  }
+  #experience-highlight-tile.is-expanded .experience-highlight-sheet { max-height: 440px; }
+  #experience-highlight-tile :is(.experience-highlight-top, .experience-highlight-badge-row) { display: contents; }
+  #experience-highlight-tile .minsait-proof { grid-area: 1 / 1 / 3 / 2; }
+  #experience-highlight-tile .minsait-proof-image { width: 42px; border-radius: 6px; }
+  #experience-highlight-tile .experience-highlight-kicker {
+    grid-area: 1 / 2;
+    margin: 0;
+    font-size: .7rem;
+    letter-spacing: .02em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #experience-highlight-tile h3 { grid-area: 2 / 2; font-size: 1.22rem; white-space: nowrap; }
+  #experience-highlight-tile .experience-highlight-close { display: none; }
+  #experience-highlight-tile :is(.experience-highlight-description, .experience-highlight-footer, .ibm-badge-sticker) {
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity .25s ease, visibility .25s;
+  }
+  #experience-highlight-tile.is-expanded :is(.experience-highlight-description, .experience-highlight-footer, .ibm-badge-sticker) {
+    visibility: visible;
+    opacity: 1;
+  }
+  #experience-highlight-tile .experience-highlight-description { grid-area: 3 / 1 / 4 / 4; margin-top: 16px; }
+  #experience-highlight-tile .experience-highlight-footer { grid-area: 4 / 1 / 5 / 4; padding-right: 92px; }
+  #experience-highlight-tile .ibm-badge-sticker { grid-area: 4 / 1 / 5 / 4; justify-self: end; z-index: 2; }
+  #experience-highlight-tile .ibm-proof-image { width: 78px; }
+  /* El botón cubre la tira entera; desplegada, solo la cabecera */
+  .nota-abrir {
+    display: block;
+    position: absolute;
+    z-index: 3;
+    inset: 0 0 auto;
+    height: var(--alto);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #6b4a00;
+    text-align: right;
+    cursor: pointer;
+  }
+  .nota-abrir:focus-visible { outline: 3px solid #ff9800; outline-offset: 2px; }
+  .nota-abrir i { margin-right: 20px; font-size: 1.1rem; transition: transform .3s ease; }
+  .is-expanded .nota-abrir i { transform: rotate(180deg); }
+}
+
+/* La tira ocupa el pie: la sección le reserva sitio y crece si hace falta */
+@media (min-width: 769px) and (max-width: 1279.98px) {
+  #experience {
+    height: auto;
+    min-height: 100dvh;
+    padding-bottom: 92px;
+    box-sizing: border-box;
+  }
+}
+
+@media (max-width: 768px) {
+  /* Entre las dos ruedas y por encima del menú */
+  #experience-highlight-tile {
+    left: 50%;
+    width: calc(100vw - 76px);
+    bottom: calc(var(--mobile-sidebar-height) + env(safe-area-inset-bottom, 0px) + 10px);
+  }
+  #experience { padding-bottom: calc(var(--mobile-sidebar-height) + 92px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #experience-highlight-tile,
+  #experience-highlight-tile *,
+  #experience .experience-board > :not(article),
+  .itur-btn { transition: none; }
+}
+
 #swipeRight {
   display: none;
 }
 
 @media (max-width: 768px) {
-  .experience-live-panel,
-  .experience-timeline {
-    width: min(92vw, 100%);
-  }
-
   .experience-board {
     padding-inline: 16px;
     box-sizing: border-box;
   }
 
   .experience-live-panel {
-    padding: 16px 14px;
+    padding: 7px 14px;
   }
 
-  .experience-timeline {
-    gap: 12px;
-    padding: 0 10px 0 30px;
-  }
-
-  .experience-timeline::before {
-    left: 3px;
-  }
-
-  .timeline-dot {
-    left: -23px;
-  }
-
+  /* Las fechas bajan bajo el puesto y la flecha queda a la derecha */
   .timeline-item {
-    padding: 10px 12px 10px 13px;
-    gap: 10px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 10px;
+    padding: 8px 12px;
   }
 
-  .timeline-row:nth-child(odd) .timeline-item,
-  .timeline-row:nth-child(even) .timeline-item {
+  .timeline-date {
+    align-items: flex-start;
+    margin-left: 0;
+    font-size: 0.8rem;
+  }
+
+  .timeline-item > i {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+
+  .tl .puesto .timeline-item,
+  .tl .puesto .timeline-item:hover {
     transform: none;
   }
 
-  .timeline-item:hover,
-  .timeline-item:active {
-    transform: translateY(0);
+  #experience-live-label {
+    font-size: 0.9rem;
   }
 
   #experience-live-counter {
-    font-size: clamp(1.15rem, 6vw, 1.55rem);
-  }
-
-  .experience-link-copy small {
-    font-size: 0.84rem;
-  }
-
-  .experience-link-logo {
-    width: 36px;
-    height: 36px;
-    border-radius: 8px;
+    font-size: 1.4rem;
   }
 
   #swipeRight {
@@ -2926,4 +3227,131 @@ main {
 
 .dark-mode .swipe-indicator-right::after {
   background: rgba(66, 114, 247, 0.1);
+}
+
+/* ===== Microinteracciones =====
+   Los botones no se desplazan al pasar el ratón: se mueve lo que llevan dentro.
+   Se usan translate/rotate/scale sueltos porque transform ya tiene dueño en
+   muchos de estos elementos. Con "reducir movimiento" no se carga nada de esto. */
+:is(a, button):focus-visible {
+  outline: 3px solid #ff9800;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Al pulsar, el papel cede. Es la única respuesta que hay en táctil */
+  .cv-link, .contact-links a, .certificate-tile, .work-card-link, .timeline-item,
+  .experience-highlight-action, .welcome-icons li, .skill-icons a, #social a,
+  .shadow, .shadow-es {
+    transition-property: box-shadow, background-color, border-color, transform, translate, scale;
+    transition-duration: .25s, .5s, .25s, .25s, .3s, .18s;
+    transition-timing-function: ease, ease, ease, ease, cubic-bezier(.22, 1, .36, 1), ease-out;
+    -webkit-tap-highlight-color: transparent;
+  }
+  :is(.cv-link, .contact-links a, .certificate-tile, .work-card-link, .timeline-item,
+      .experience-highlight-action):active { scale: .975; }
+  :is(.welcome-icons li, .skill-icons a, #social a, .shadow, .shadow-es):active { scale: .92; }
+  /* translate lo mueve el trazado fotograma a fotograma: con transición iría a remolque */
+  .tl .timeline-item {
+    transition-property: box-shadow, background-color, border-color, transform, scale;
+    transition-duration: .25s, .5s, .25s, .25s, .18s;
+    transition-timing-function: ease, ease, ease, ease, ease-out;
+  }
+  .tl .hoy .tl-punto::after {
+    content: '';
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    box-shadow: 0 0 0 3px #1f9d63;
+    animation: latido-hoy 2.4s ease-out infinite;
+  }
+  @keyframes latido-hoy {
+    from { transform: none; opacity: .6; }
+    70%, to { transform: scale(2); opacity: 0; }
+  }
+  .skill-icons a { display: inline-block; }
+  .itur-btn {
+    transition: --aro .45s cubic-bezier(.22, 1, .36, 1), box-shadow .25s ease, scale .18s ease-out;
+  }
+  #sidebar a i, #sidebar2 a i { scale: 1; transition: color .25s ease, transform .25s ease, filter .25s ease, text-shadow .25s ease, scale .18s ease-out; }
+  :is(#sidebar, #sidebar2) a:active i { scale: .82; }
+
+  /* El subrayado de cada título se dibuja la primera vez que llegas a la sección */
+  .con-trazos section h2::after { clip-path: inset(0 100% 0 0); }
+  .con-trazos section.vista h2::after {
+    clip-path: inset(0 -4px);
+    transition: clip-path .7s .3s cubic-bezier(.65, 0, .25, 1);
+  }
+
+  /* Cambio de idioma: el texto nuevo entra con un fundido corto */
+  .cambia-idioma section > * { animation: tinta-nueva .32s ease-out; }
+  @keyframes tinta-nueva { from { opacity: .2; } }
+
+  /* CV descargado: el icono se vuelve un visto durante un momento */
+  .cv-link i.fa-check { color: #1f9d63; animation: visto .4s cubic-bezier(.2, 1.6, .4, 1); }
+  .dark-mode .cv-link i.fa-check { color: #7ee2a8; }
+  @keyframes visto { from { scale: .3; rotate: -30deg; } }
+
+  /* Desplegar la nota de Minsait, cerrar un post-it */
+  .experience-highlight-close { transition: rotate .3s cubic-bezier(.22, 1, .36, 1), scale .18s ease-out; }
+  .experience-highlight-close:active { scale: .88; }
+
+  @media (hover: hover) {
+    .experience-highlight-close:hover { rotate: 90deg; }
+
+    /* Las ruedas de tema e idioma asoman un poco de giro: avisan de que giran */
+    @media (min-width: 769px) {
+      .light-dark img, .eng-es img { transition: transform 1s ease, rotate .45s cubic-bezier(.22, 1, .36, 1); }
+      .light-dark:hover img { rotate: 104deg; }
+      .eng-es:hover img { rotate: 76deg; }
+    }
+
+    /* Pegatinas de la portada: se despegan un poco */
+    .welcome-icons li:hover { translate: 0 -4px; box-shadow: 0 9px 16px rgba(0, 0, 0, .16); }
+
+    /* Cronograma: la flecha avanza y el dibujo del logotipo crece */
+    .timeline-item > i { transition: translate .3s cubic-bezier(.22, 1, .36, 1); }
+    .timeline-item:hover > i { translate: 5px 0; }
+    .tl-logo svg { transition: scale .4s cubic-bezier(.22, 1, .36, 1); }
+    .tl-fila:hover .tl-logo svg { scale: 1.1; }
+
+    /* Proyectos: cada botón responde en su propio material */
+    .themed-project-btn .project-btn-logo > * { transition: translate .4s cubic-bezier(.2, 1.6, .4, 1), rotate .4s cubic-bezier(.2, 1.6, .4, 1); }
+    /* cartón: la caja salta */
+    .inventory-btn:hover .project-btn-logo i { translate: 0 -3px; rotate: -7deg; }
+    /* terminal: aparece el cursor */
+    .compiler-btn h3 { position: relative; }
+    .compiler-btn h3::after { content: '_'; position: absolute; left: calc(100% + .12em); opacity: 0; }
+    .compiler-btn:hover h3::after { animation: cursor 1s steps(1) infinite; }
+    @keyframes cursor { 0%, 55% { opacity: 1; } 56%, 100% { opacity: 0; } }
+    /* mármol y charol: un reflejo cruza una vez */
+    :is(.veritas-btn, .vosvil-btn)::before {
+      content: '';
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 45%;
+      background: linear-gradient(100deg, #fff0, rgba(255, 246, 220, .55), #fff0);
+      translate: -110% 0;
+      pointer-events: none;
+    }
+    .vosvil-btn::before { background: linear-gradient(100deg, #fff0, rgba(231, 189, 106, .42), #fff0); }
+    :is(.veritas-btn, .vosvil-btn):hover::before { translate: 240% 0; transition: translate .8s cubic-bezier(.4, 0, .2, 1); }
+    /* píxeles: se acercan desde las esquinas */
+    .arribaia-btn { transition: background-size .4s cubic-bezier(.22, 1, .36, 1), box-shadow .25s ease, scale .18s ease-out; }
+    .arribaia-btn:hover { background-size: 32px 32px, 32px 32px, 32px 32px, 32px 32px; }
+  }
+}
+
+/* En PC, los botones de cada sección entran en cascada la primera vez */
+@media (prefers-reduced-motion: no-preference) and (min-width: 769px) {
+  #social a { display: inline-block; }
+  .con-trazos section.vista :is(.certificate-tile, .contact-links li) {
+    animation: posar .45s calc(.12s + var(--orden, 0) * 45ms) cubic-bezier(.22, 1, .36, 1) backwards;
+  }
+  .con-trazos section.vista :is(.certificate-tile, .contact-links li):nth-child(2) { --orden: 1; }
+  .con-trazos section.vista :is(.certificate-tile, .contact-links li):nth-child(3) { --orden: 2; }
+  .con-trazos section.vista :is(.certificate-tile, .contact-links li):nth-child(4) { --orden: 3; }
+  .con-trazos section.vista .certificate-tile:nth-child(5) { --orden: 4; }
+  .con-trazos section.vista .certificate-tile:nth-child(6) { --orden: 5; }
+  @keyframes posar { from { opacity: 0; translate: 0 12px; } }
 }

@@ -23,63 +23,15 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/archivador.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://www.googletagmanager.com">
-  <link rel="preconnect" href="https://unpkg.com" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@500;700&family=Cormorant+Garamond:wght@500;600;700&family=Lato:wght@400;700&family=Manrope:wght@400;500;600;700&family=Montserrat:wght@600;700;800&family=Patrick+Hand&family=Playfair+Display:wght@500;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@700&family=Cormorant+Garamond:wght@600;700&family=Geist:wght@500;700&family=Patrick+Hand&family=Playfair+Display:wght@500&display=swap">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <style>
-    .work-card { margin-top: 18px; display:flex; justify-content:center; }
-    .work-card-link {
-      display:flex;
-      align-items:center;
-      gap:10px;
-      max-width:560px;
-      width:100%;
-      padding:8px 12px;
-      border-radius:10px;
-      border: 2px dashed rgba(19, 49, 71, 0.32);
-      background: rgba(255,255,255,0.34);
-      text-decoration:none;
-      color: var(--text-color);
-      box-shadow: 0 8px 20px var(--shadow);
-      overflow: hidden;
-      transition: transform .25s ease, box-shadow .25s ease, background-color .25s ease;
-    }
-    .work-card-link:hover { transform: none; box-shadow: 0 12px 24px rgba(0,0,0,0.16); }
-  .work-card-icon { background: rgba(0,0,0,0.06); padding:8px; border-radius:10px; border: 1px dashed rgba(19, 49, 71, 0.35); display:flex; align-items:center; justify-content:center; font-size:20px; }
-  .work-card-icon img { width:32px; height:32px; object-fit:cover; display:block; }
-  /* Make black logo appear white in dark mode */
-  .dark-mode .work-card-icon img { filter: invert(1) brightness(2); }
-    .work-card-content { min-width: 0; }
-    .work-card-content strong { display:block; font-size:1.06rem; line-height:1.2; overflow-wrap:anywhere; font-family: 'Caveat', 'Segoe Print', cursive; }
-    .work-card-sub { display:block; font-size:0.86rem; opacity:0.9; margin-top:3px; }
-    .work-card-cta { margin-left:auto; background: rgba(0,0,0,0.06); padding:6px 10px; border-radius:999px; border: 1px dashed rgba(19, 49, 71, 0.35); font-weight:700; color:var(--text-color); }
-    @media (max-width:768px) { .work-card-link{padding:10px;} .work-card-content strong{font-size:0.98rem;} }
-    /* Language wheel styles (mirrors .light-dark on the right) */
-    .lang-toggle {
-      position: fixed;
-      top: 50%;
-      right: 0px;
-      width: 70px;
-      height: auto;
-      transform: translateY(-50%);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      cursor: pointer;
-      z-index: 1200;
-    }
-
-    .lang-toggle .shadow { border-radius: 100%; box-shadow: 0px 0px 10px rgba(0,0,0,0.8); }
-    .lang-toggle img { width: 60px; height: 60px; transition: transform 0.6s ease; }
-    .lang-toggle.rotated img { transform: rotate(180deg); }
-  </style>
   <!-- Open Graph / Social preview -->
   <meta property="og:locale" content="es_ES">
   <meta property="og:type" content="website">
@@ -134,7 +86,6 @@
   }
   </script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-29JXMVE3GC"></script>
-  <script defer src="https://unpkg.com/i18next@21.6.14/dist/umd/i18next.min.js"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);} 
@@ -143,15 +94,6 @@
   </script>
 </head>
 <body>
-
-<svg aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden;">
-  <defs>
-    <filter id="inkWobble" x="-20%" y="-20%" width="140%" height="140%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.011 0.04" numOctaves="2" seed="7" result="noise"></feTurbulence>
-      <feDisplacementMap in="SourceGraphic" in2="noise" scale="3" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
-    </filter>
-  </defs>
-</svg>
 
 <div id="root">
 
@@ -235,6 +177,7 @@
             <h2 id="experience-title">Experiencia laboral</h2>
 
             <article class="experience-highlight-tile" id="experience-highlight-tile" aria-labelledby="minsait-highlight-title" aria-describedby="minsait-highlight-subtitle minsait-highlight-description" aria-hidden="true">
+              <button type="button" class="nota-abrir" id="minsait-highlight-toggle" aria-labelledby="minsait-highlight-kicker minsait-highlight-title" aria-expanded="false"><i class="fa-solid fa-chevron-up" aria-hidden="true"></i></button>
               <div class="experience-highlight-sheet">
                 <div class="experience-highlight-top">
                   <div class="experience-highlight-badge-row">
@@ -269,38 +212,66 @@
             </div>
 
             <h3 id="experience-timeline-title" class="experience-timeline-title">Cronograma profesional</h3>
-            <div class="experience-timeline" aria-label="Cronograma de experiencia profesional">
-              <div class="timeline-row">
-                <span class="timeline-dot" aria-hidden="true"></span>
-                <a class="timeline-item experience-link current" href="minsait.html" aria-label="Ver experiencia detallada en Minsait">
-                  <span class="experience-link-logo" aria-hidden="true">
-                    <img src="img/minsait.webp" alt="">
-                  </span>
-                  <span class="experience-link-copy">
-                    <p class="timeline-date" id="timeline-minsait-period">ene. 2024 - actualidad</p>
-                    <h3 id="minsait-link-title">Ingeniero de Software - Minsait</h3>
-                    <span class="experience-mobile-badge" id="minsait-mobile-badge">IBM Partner</span>
-                    <small id="minsait-link-cta">Ver detalle</small>
-                  </span>
-                  <i class="fa-solid fa-arrow-right"></i>
-                </a>
-              </div>
-
-              <div class="timeline-row">
-                <span class="timeline-dot" aria-hidden="true"></span>
-                <a class="timeline-item experience-link" href="balearia.html" aria-label="Ver experiencia detallada en Baleària">
-                  <span class="experience-link-logo" aria-hidden="true">
-                    <img src="img/balearia.webp" alt="">
-                  </span>
-                  <span class="experience-link-copy">
-                    <p class="timeline-date" id="timeline-balearia-period">nov. 2023 - ene. 2024</p>
-                    <h3 id="balearia-link-title">Becario Full-Stack - Baleària</h3>
-                    <small id="balearia-link-cta">Ver detalle</small>
-                  </span>
-                  <i class="fa-solid fa-arrow-right"></i>
-                </a>
-              </div>
-            </div>
+            <ol class="tl" aria-labelledby="experience-timeline-title">
+              <svg class="tl-trazo" aria-hidden="true"><path class="l" pathLength="1"/><path class="r" pathLength="1"/><path class="f"/></svg>
+              <li class="puesto" data-start="2023-11-01" data-end="2024-01-01" style="--m:1.41;--c:#008c9c">
+                <div class="tl-fila">
+                  <span class="tl-logo" aria-hidden="true"><svg viewBox="0 0 48 48"><path pathLength="1" d="M11.500 40.200A20 20 0 1 1 34.700 41C33.800 41.900 32.300 42.300 30.700 41.900C26 40.800 23.100 37.700 18.300 37.700C15.500 37.700 13.500 38.800 11.500 40.200Z"/><path pathLength="1" d="M20.900 13L18 32H22.800C28.200 32 31.200 29.900 31.300 26.200C31.400 23.700 29.900 22 26.900 22H19.600M26.900 22C29.800 21.500 31.200 19.700 31.200 17.200C31.200 14.400 29.200 13 25.800 13H20.900"/></svg></span>
+                  <a class="timeline-item experience-link tl-texto" href="balearia.html">
+                    <div class="experience-link-copy">
+                      <h3 id="balearia-link-title">Baleària</h3>
+                      <span id="balearia-link-role">Becario Full-Stack</span>
+                    </div>
+                    <div class="timeline-date">
+                      <span id="timeline-balearia-period">nov. 2023 - ene. 2024</span>
+                      <span class="tl-duracion"></span>
+                    </div>
+                    <span class="sr-only" id="balearia-link-cta">Ver detalle</span>
+                    <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                  </a>
+                </div>
+              </li>
+              <li class="puesto" data-start="2024-01-01" style="--m:4.47;--c:#8a2454">
+                <div class="tl-fila">
+                  <span class="tl-logo" aria-hidden="true"><svg viewBox="0 0 48 48"><path pathLength="1" d="M4 11.500C13 14.300 19 16.300 24 16.300S35 14.300 44 11.500C36.500 17.500 30 21.700 24 21.700S11.500 17.500 4 11.500Z"/><path pathLength="1" d="M4 36.500C13 33.700 19 31.700 24 31.700S35 33.700 44 36.500C36.500 30.500 30 26.300 24 26.300S11.500 30.500 4 36.500Z"/></svg></span>
+                  <a class="timeline-item experience-link tl-texto" href="minsait.html">
+                    <div class="experience-link-copy">
+                      <h3><span id="minsait-link-title">Minsait</span> · <span id="minsait-mobile-badge">IBM Partner</span></h3>
+                      <span id="minsait-link-role">Ingeniero de Software</span>
+                    </div>
+                    <div class="timeline-date">
+                      <span id="timeline-minsait-period">ene. 2024 - actualidad</span>
+                      <span class="tl-duracion"></span>
+                    </div>
+                    <span class="sr-only" id="minsait-link-cta">Ver detalle</span>
+                    <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                  </a>
+                </div>
+              </li>
+              <li class="puesto par" data-start="2025-09-01" style="--m:3.87;--c:#1f6fd6">
+                <div class="tl-fila">
+                  <span class="tl-logo" aria-hidden="true"><svg viewBox="0 0 48 48"><path pathLength="1" d="M41 2.500L37.800 19.600L36.100 16.100L33.100 40.600L22.500 38.100L28 34.800L33 21L19.600 40.900L6.700 45.700L32.200 13.800L26.200 15.100Z"/></svg></span>
+                  <a class="timeline-item experience-link tl-texto" href="https://arribaia.com" target="_blank" rel="noopener noreferrer">
+                    <div class="experience-link-copy">
+                      <h3 id="arribaia-link-title">ArribaIA</h3>
+                      <span id="arribaia-link-role">Fundador y responsable técnico</span>
+                    </div>
+                    <div class="timeline-date">
+                      <span id="timeline-arribaia-period">sept. 2025 - actualidad</span>
+                      <span class="tl-duracion"></span>
+                    </div>
+                    <span class="sr-only" id="arribaia-link-cta">Visitar la web (se abre en otra pestaña)</span>
+                    <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                  </a>
+                </div>
+              </li>
+              <li class="hoy">
+                <div class="tl-fila"><i class="tl-punto" aria-hidden="true"></i><b class="tl-texto" id="timeline-today">Hoy</b></div>
+              </li>
+              <li class="meta">
+                <div class="tl-fila"><i class="tl-punto" aria-hidden="true"><svg viewBox="0 0 24 24"><path pathLength="1" d="M6.500 21.500C6.900 15 6.200 9 6.600 3C10 1.600 13 5.200 18.600 3.300C17.300 6 17.400 8.600 18.900 11.400C14 13.200 10.500 9.900 6.700 11.600"/></svg></i><b class="tl-texto" id="timeline-goal">Ingeniero sénior</b></div>
+              </li>
+            </ol>
         </div>
       </section>
 
@@ -314,7 +285,7 @@
               <a class="work-card-link" aria-label="Ir al portal ITACA3 - GVA Educación" href="https://itaca3.edu.gva.es/jwt/#/home" target="_blank" rel="noopener noreferrer">
                 <span class="work-card-icon" aria-hidden="true"><img src="img/logo_gva.webp" alt="" class="work-card-logo" aria-hidden="true"></span>
                 <span class="work-card-content">
-                  <strong>ITACA3 Generalitat Valenciana</strong>
+                  <strong>ITACA3 <span>Generalitat Valenciana</span></strong>
                 </span>
                 <span class="work-card-cta">
                   <!-- Icono flecha -->
@@ -363,6 +334,14 @@
       <div class="projects">
             <h2>Proyectos destacados</h2>
           <div class="certificates-container">
+            <div class="certificate-tile themed-project-btn itur-btn">
+              <a id="itur-link" href="https://portatron.taild9c721.ts.net/itur/" target="_blank" rel="noopener noreferrer" aria-label="Ir a Itur">
+                <span class="project-btn-logo" aria-hidden="true">
+                  <img src="img/itur-icon.svg" alt="">
+                </span>
+                <h3>Itur <span id="itur">Estudio y hábitos</span></h3>
+              </a>
+            </div>
             <div class="certificate-tile themed-project-btn inventory-btn">
               <a href="https://github.com/EduGar130/TFG-LSI" target="_blank" rel="noopener noreferrer" aria-label="Ir a Gestor de Inventario">
                 <span class="project-btn-logo" aria-hidden="true"><i class="fa-solid fa-boxes-stacked"></i></span>
@@ -370,9 +349,9 @@
               </a>
             </div>
             <div class="certificate-tile themed-project-btn compiler-btn">
-              <a href="https://github.com/EduGar130/Compilador-ADA" target="_blank" rel="noopener noreferrer" aria-label="Ir a Compilador ADA">
+              <a href="https://github.com/EduGar130/Compilador-ADA" target="_blank" rel="noopener noreferrer" aria-label="Ir a Compilador desde cero">
                 <span class="project-btn-logo" aria-hidden="true"><i class="fa-solid fa-terminal"></i></span>
-                <h3 id="compilador">Compilador ADA</h3>
+                <h3 id="compilador">Compilador desde cero</h3>
               </a>
             </div>
             <div class="certificate-tile themed-project-btn veritas-btn">
@@ -380,7 +359,7 @@
                 <span class="project-btn-logo" aria-hidden="true">
                   <img id="veritasProjectLogo" src="img/Veritas/veritas-logo.webp" alt="">
                 </span>
-                <h3 id="veritas">Veritas Descubre tu verdad</h3>
+                <h3>Veritas <span id="veritas">Descubre tu Verdad</span></h3>
               </a>
             </div>
             <div class="certificate-tile themed-project-btn vosvil-btn">
@@ -388,7 +367,7 @@
                 <span class="project-btn-logo" aria-hidden="true">
                   <img src="img/vosvil-logo.webp" alt="">
                 </span>
-                <h3 id="vosvil">Vosvil Concierge de lujo</h3>
+                <h3>Vosvil <span id="vosvil">Concierge de lujo</span></h3>
               </a>
             </div>
             <div class="certificate-tile themed-project-btn arribaia-btn">

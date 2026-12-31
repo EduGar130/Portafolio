@@ -226,3 +226,29 @@ body {
     height: 66px;
   }
 }
+
+/* Microinteracciones */
+a:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .back-link { transition: border-color .25s ease, scale .18s ease-out; }
+  .back-link i { transition: translate .3s cubic-bezier(.22, 1, .36, 1); }
+  .back-link:active { scale: .96; }
+  :is(#achievements-list, #timeline-list) li { transition: border-color .25s ease, translate .3s cubic-bezier(.22, 1, .36, 1); }
+  .stack span { transition: color .2s ease, border-color .2s ease, translate .3s cubic-bezier(.22, 1, .36, 1); }
+
+  .hero, .panel { animation: entra .5s cubic-bezier(.22, 1, .36, 1) backwards; }
+  .grid .panel { animation-delay: .07s; }
+  .grid .panel + .panel, .grid + .panel { animation-delay: .14s; }
+  @keyframes entra { from { opacity: 0; translate: 0 14px; } }
+
+  @media (hover: hover) {
+    .back-link:hover { border-color: var(--accent); }
+    .back-link:hover i { translate: -4px 0; }
+    :is(#achievements-list, #timeline-list) li:hover { border-color: var(--accent); translate: 4px 0; }
+    .stack span:hover { color: var(--accent); border-color: var(--accent); translate: 0 -2px; }
+  }
+}

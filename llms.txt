@@ -9,6 +9,9 @@
 - https://eduardogr.com/minsait.html
 - https://eduardogr.com/balearia.html
 
+## Featured project with a public demo
+- Itur: a study and long-term habits app built by Eduardo (Linux, Docker, CI/CD, Azure, system design, AI). Public version, no login, Spanish and English: https://portatron.taild9c721.ts.net/itur/
+
 ## Site scope
 - Portfolio sections are implemented in a single-page layout on the homepage.
 - The Veritas page describes an iOS journaling app project.

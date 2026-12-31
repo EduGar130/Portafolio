@@ -1,0 +1,37 @@
+/* Paletas alternativas para comparar. Solo las carga desarrollo.html dentro de sus marcos;
+   la de la web está al principio de archivador.css. */
+/* Mar, sol, coral, olivo y buganvilla */
+[data-paleta="mediterraneo"] {
+  --papel-claro: #fdfbf5; --papel-oscuro: #182029;
+  --tapa-clara: #dfd0b0; --tapa-oscura: #0f151c;
+  --cuadricula-clara: rgba(2, 88, 148, .13);
+  --p1: #025894; --p2: #976712; --p3: #057c79; --p4: #bd4334; --p5: #566d27; --p6: #a02971; --p7: #483e90;
+  --o1: #86c4fe; --o2: #e7b369; --o3: #72d0cd; --o4: #ffa191; --o5: #afc981; --o6: #f59fcb; --o7: #b6b4ff;
+}
+
+/* Estuche de rotuladores: colores vivos sobre papel blanco */
+[data-paleta="rotuladores"] {
+  --papel-claro: #fcfcfb; --papel-oscuro: #1c2026;
+  --tapa-clara: #c9d1da; --tapa-oscura: #12151a;
+  --cuadricula-clara: rgba(24, 96, 188, .13);
+  --p1: #1860bc; --p2: #b2511e; --p3: #137738; --p4: #7444b4; --p5: #ba2a31; --p6: #06717a; --p7: #ae2c77;
+  --o1: #94c0ff; --o2: #fca67f; --o3: #86d396; --o4: #c9adfd; --o5: #fea09a; --o6: #71cfd9; --o7: #f69fc8;
+}
+
+/* Cartón kraft con pino, mostaza, granate y petróleo */
+[data-paleta="otono"] {
+  --papel-claro: #fcf8ee; --papel-oscuro: #211f1c;
+  --tapa-clara: #c8ad82; --tapa-oscura: #161412;
+  --cuadricula-clara: rgba(90, 70, 40, .13);
+  --p1: #205943; --p2: #94680f; --p3: #852535; --p4: #186175; --p5: #ae4e1a; --p6: #586829; --p7: #653761;
+  --o1: #93cdb3; --o2: #e5b568; --o3: #ff9ea6; --o4: #86cadf; --o5: #fca67f; --o6: #b4c786; --o7: #dfa9da;
+}
+
+/* Una sola familia, del azul tinta al turquesa y al añil */
+[data-paleta="tinta"] {
+  --papel-claro: #fbfcfd; --papel-oscuro: #171d27;
+  --tapa-clara: #c3cfdd; --tapa-oscura: #0e131b;
+  --cuadricula-clara: rgba(33, 68, 135, .13);
+  --p1: #214487; --p2: #2a75ba; --p3: #01566a; --p4: #0a7e83; --p5: #434ab8; --p6: #2b7b6d; --p7: #543a8b;
+  --o1: #9bbefe; --o2: #8ac3fe; --o3: #81cae1; --o4: #71d0d5; --o5: #aab9ff; --o6: #82cfc0; --o7: #c3afff;
+}

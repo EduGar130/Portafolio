@@ -48,24 +48,34 @@
       "ibmLink": "View IBM partner profile"
     },
     "minsait": {
-      "title": "Software Engineer - Minsait",
-      "mobileTitle": "Minsait · IBM Partner",
+      "title": "Minsait",
+      "role": "Software Engineer",
       "period": "Jan 2024 - Present"
     },
 
     "balearia": {
-      "title": "Full-Stack Intern - Baleària",
+      "title": "Baleària",
+      "role": "Full-Stack Intern",
       "period": "Nov 2023 - Jan 2024"
-    }
+    },
+    "arribaia": {
+      "title": "ArribaIA",
+      "role": "Founder and technical lead",
+      "period": "Sept 2025 - Present"
+    },
+    "siteCta": "Visit website (opens in a new tab)",
+    "today": "Today",
+    "goal": "Senior engineer"
   },
 
   "projects": {
     "title": "Featured Projects",
+    "itur": "Study & Habits",
     "inventory": "Inventory Manager",
     "portfolio": "Personal Portfolio",
-    "compiler": "ADA Compiler",
-    "veritas": "Veritas Discover Your Truth",
-    "vosvil": "Vosvil Luxury Concierge",
+    "compiler": "Compiler from Scratch",
+    "veritas": "Discover Your Truth",
+    "vosvil": "Luxury Concierge",
     "arribaia": "ArribaIA GEO"
   },
 

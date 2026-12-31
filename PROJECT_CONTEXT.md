@@ -37,7 +37,7 @@ Implementado y operativo:
   - `js/veritas.js` (logica de `veritas.html`)
   - `js/loadSections.js` (actualmente minimal/stub)
 - Estilos:
-  - `css/styles.css` (sitio principal)
+  - `css/archivador.css` (sitio principal; `css/styles.css` es el estilo anterior y ya no se carga)
   - `css/veritas.css` (pagina Veritas)
 
 ## Flujo funcional resumido
